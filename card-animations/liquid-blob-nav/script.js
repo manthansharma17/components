@@ -49,3 +49,31 @@ function activateItem(item) {
   void content.offsetWidth;
   content.style.animation = "reveal .6s ease";
 }
+
+// Hover interaction
+navItems.forEach((item) => {
+
+  item.addEventListener("mouseenter", () => {
+    moveBlob(item);
+  });
+
+  item.addEventListener("click", () => {
+    activateItem(item);
+  });
+
+});
+
+// Return blob to active item
+navMenu.addEventListener("mouseleave", () => {
+  moveBlob(activeItem);
+});
+
+// Initial position
+window.addEventListener("load", () => {
+  moveBlob(activeItem);
+});
+
+// Recalculate position after resize
+window.addEventListener("resize", () => {
+  moveBlob(activeItem);
+});
