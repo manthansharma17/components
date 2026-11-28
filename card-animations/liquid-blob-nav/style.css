@@ -69,3 +69,97 @@ h1 span {
   backdrop-filter: blur(25px);
   -webkit-backdrop-filter: blur(25px);
 }
+/* Liquid indicator */
+
+.blob {
+  position: absolute;
+  z-index: 0;
+  top: 8px;
+  left: var(--blob-x);
+
+  width: var(--blob-width);
+  height: calc(100% - 16px);
+
+  border-radius: 100px;
+
+  background: linear-gradient(
+    120deg,
+    #8154ff,
+    #bd75ff,
+    #6557ff
+  );
+
+  box-shadow:
+    0 0 20px rgba(143,91,255,.5),
+    0 0 45px rgba(143,91,255,.25);
+
+  transition:
+    left .65s cubic-bezier(.22, 1, .36, 1),
+    width .65s cubic-bezier(.22, 1, .36, 1),
+    border-radius .35s ease;
+
+  pointer-events: none;
+}
+
+/* Slightly stretched while moving */
+
+.blob.moving {
+  border-radius: 45% 55% 55% 45%;
+}
+
+.nav-item {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  min-width: 105px;
+  height: 55px;
+  padding: 0 18px;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  color: #aaa6bb;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  border-radius: 100px;
+  cursor: pointer;
+
+  transition:
+    color .3s ease,
+    transform .3s ease;
+}
+
+.nav-item:hover {
+  color: white;
+}
+
+.nav-item.active {
+  color: white;
+}
+
+.nav-item:active {
+  transform: scale(.94);
+}
+
+.nav-icon {
+  font-size: 18px;
+}
+
+.content {
+  margin-top: 100px;
+  animation: reveal .6s ease;
+}
+
+.content-label {
+  color: #9a83e8;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
