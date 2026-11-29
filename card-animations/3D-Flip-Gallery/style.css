@@ -139,3 +139,58 @@ header p {
   letter-spacing: 2px;
   margin-top: 25px;
 }
+
+/* Back side */
+
+.flip-back {
+  transform: rotateY(180deg);
+
+  padding: 30px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  background:
+    radial-gradient(circle at top right, #593b8d, transparent 55%),
+    linear-gradient(145deg, #201a34, #101019);
+}
+
+.back-number {
+  position: absolute;
+  top: 25px;
+  right: 28px;
+  color: rgba(255,255,255,.25);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.back-icon {
+  font-size: 52px;
+  color: #d2baff;
+  margin-bottom: 25px;
+  text-shadow: 0 0 25px #a57aff;
+}
+
+.flip-back h2 {
+  font-size: 35px;
+  line-height: 1.05;
+}
+
+.flip-back p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(255,255,255,.65);
+  margin-top: 20px;
+}
+
+.back-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #c4aaff;
+  margin-top: 35px;
+}
+
+.flip-card:hover {
+  filter: drop-shadow(0 15px 30px rgba(129,75,255,.18));
+}
