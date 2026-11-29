@@ -194,3 +194,34 @@ header p {
 .flip-card:hover {
   filter: drop-shadow(0 15px 30px rgba(129,75,255,.18));
 }
+footer {
+  margin-top: 55px;
+  text-align: center;
+  color: #6f697d;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+@media(max-width: 850px) {
+  .gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width: 580px) {
+  .gallery {
+    grid-template-columns: 1fr;
+    max-width: 380px;
+    margin: auto;
+  }
+
+  .flip-card {
+    height: 400px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .flip-inner {
+    transition: none;
+  }
+}
