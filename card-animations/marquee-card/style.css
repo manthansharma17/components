@@ -96,3 +96,65 @@ header p {
     transform: translateX(0);
   }
 }
+
+/* Gallery cards */
+
+.gallery-item {
+  width: 310px;
+  height: 210px;
+  flex-shrink: 0;
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+
+  border: 1px solid rgba(255,255,255,.12);
+  cursor: pointer;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  filter: brightness(.75) saturate(.8);
+
+  transition:
+    transform .7s ease,
+    filter .7s ease;
+}
+
+.gallery-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,.7),
+    transparent 60%
+  );
+
+  pointer-events: none;
+}
+
+.gallery-item:hover img {
+  transform: scale(1.12);
+  filter: brightness(1) saturate(1.2);
+}
+
+.gallery-item span {
+  position: absolute;
+  z-index: 2;
+  bottom: 18px;
+  left: 20px;
+
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* Pause when hovering */
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
