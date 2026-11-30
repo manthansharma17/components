@@ -1,0 +1,98 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #09090e;
+  color: white;
+  font-family: 'Space Grotesk', sans-serif;
+  overflow-x: hidden;
+}
+
+.page {
+  padding: 90px 0 50px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 75px;
+}
+
+.eyebrow {
+  color: #b49aff;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+h1 {
+  font-size: clamp(42px, 7vw, 75px);
+  margin: 20px 0 10px;
+  letter-spacing: -4px;
+}
+
+h1 span {
+  color: #ad91ff;
+}
+
+header p {
+  color: #8f8c9d;
+  font-size: 14px;
+}
+
+/* Marquee section */
+
+.marquee-section {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  overflow: hidden;
+}
+
+.marquee {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+
+  /* Fade edges */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+}
+
+.marquee-track {
+  display: flex;
+  gap: 22px;
+  width: max-content;
+
+  animation: scroll-left 35s linear infinite;
+}
+
+.reverse .marquee-track {
+  animation-name: scroll-right;
+  animation-duration: 40s;
+}
+
+@keyframes scroll-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scroll-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
