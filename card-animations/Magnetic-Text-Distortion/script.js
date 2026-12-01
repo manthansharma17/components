@@ -118,3 +118,14 @@ function animate() {
 }
 
 animate();
+
+// Clean up animation when the page is hidden
+document.addEventListener("visibilitychange", () => {
+
+  if (document.hidden) {
+    cancelAnimationFrame(animationFrame);
+  } else {
+    animate();
+  }
+
+});
