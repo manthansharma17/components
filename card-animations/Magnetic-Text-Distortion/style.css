@@ -94,3 +94,36 @@ header p {
 .accent {
   color: #ad91ff;
 }
+.distort-text span.char {
+  display: inline-block;
+  position: relative;
+
+  will-change: transform;
+  transform-origin: center;
+
+  transition: color .2s ease;
+}
+
+.distort-text span.char:hover {
+  color: #d8c7ff;
+}
+
+footer {
+  text-align: center;
+  margin-top: 50px;
+
+  color: #716c7d;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+@media(max-width: 600px) {
+  .hero {
+    min-height: 400px;
+    padding: 20px 12px;
+  }
+
+  .distort-text {
+    letter-spacing: -3px;
+    font-size: clamp(35px, 10vw, 58px);
+  }
