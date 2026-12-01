@@ -33,3 +33,28 @@ words.forEach((word) => {
   });
 
 });
+
+let mouseX = -1000;
+let mouseY = -1000;
+
+let animationFrame = null;
+
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+// Track cursor
+window.addEventListener("pointermove", (event) => {
+
+  mouseX = event.clientX;
+  mouseY = event.clientY;
+
+});
+
+// Reset when cursor leaves the page
+document.addEventListener("pointerleave", () => {
+
+  mouseX = -1000;
+  mouseY = -1000;
+
+});
