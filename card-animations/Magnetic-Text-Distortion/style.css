@@ -68,3 +68,29 @@ header p {
   font-size: 10px;
   letter-spacing: 2px;
 }
+
+.distortion-area {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 330px;
+}
+
+.distort-text {
+  width: 100%;
+  text-align: center;
+
+  font-size: clamp(45px, 9vw, 110px);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -7px;
+}
+
+.word {
+  display: block;
+  white-space: nowrap;
+}
+
+.accent {
+  color: #ad91ff;
+}
