@@ -71,3 +71,52 @@ body {
     filter 800ms ease;
   filter: brightness(.65);
 }
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 30%,
+    #0009 100%
+  );
+  opacity: .8;
+  transition: opacity .5s;
+}
+
+.panel.active,
+.panel:hover {
+  flex: 4;
+  filter: brightness(1);
+  background-position: center;
+}
+
+.panel-content {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.number {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #ffffffa8;
+}
+
+.panel-content > div {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: .5s ease;
+}
+
+.panel.active .panel-content > div,
+.panel:hover .panel-content > div {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: .2s;
+}
