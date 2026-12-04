@@ -165,3 +165,39 @@ carousel.addEventListener("pointerdown", event => {
 
   stopAutoplay();
 });
+window.addEventListener("pointerup", event => {
+  if (startX === null || event.pointerId !== pointerId) return;
+
+  const distance = event.clientX - startX;
+
+  if (Math.abs(distance) > 45) {
+    suppressClick = true;
+
+    if (distance < 0) {
+      nextCard();
+    } else {
+      prevCard();
+    }
+
+    setTimeout(() => {
+      suppressClick = false;
+    }, 0);
+  }
+
+  startX = null;
+  pointerId = null;
+  startAutoplay();
+});
+
+window.addEventListener("pointercancel", () => {
+  startX = null;
+  pointerId = null;
+  startAutoplay();
+});
+
+window.addEventListener("resize", renderCarousel);
+
+// Initialize
+renderCarousel();
+updateAutoplayButton();
+startAutoplay();
