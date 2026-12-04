@@ -89,3 +89,91 @@ header p {
   pointer-events: none;
   transition: transform 800ms ease;
 }
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    #000e,
+    #0003 45%,
+    transparent 75%
+  );
+  pointer-events: none;
+}
+
+.card.active:hover img {
+  transform: scale(1.08);
+}
+
+.card:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 4px;
+}
+
+/* Card Content */
+
+.content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 28px;
+  z-index: 2;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity 500ms, transform 500ms;
+}
+
+.card.active .content {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 200ms;
+}
+
+.content span {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #d8b4fe;
+}
+
+.content h2 {
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin: 12px 0;
+}
+
+.content p {
+  font-size: 12px;
+  color: #ccc;
+}
+
+/* Navigation */
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+}
+
+.controls > button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #ffffff25;
+  background: #ffffff08;
+  color: white;
+  font-size: 21px;
+  cursor: pointer;
+  transition: 300ms;
+}
+
+.controls > button:hover {
+  background: #a78bfa;
+  color: #09090d;
+  border-color: #a78bfa;
+  transform: scale(1.1);
+}
