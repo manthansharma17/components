@@ -118,3 +118,73 @@ function settleHover() {
     cards[order[0]].style.removeProperty(property);
   }
 }
+deck.onpointermove = e => {
+  if (!e.isPrimary || moving || e.pointerType === 'touch') return;
+  const card = cards[order[0]];
+  const bounds = card.getBoundingClientRect();
+  const x = (e.clientX - bounds.left) / bounds.width;
+  const y = (e.clientY - bounds.top) / bounds.height;
+  if (x < 0 || x > 1 || y < 0 || y > 1) return settleHover();
+  card.style.setProperty('--light', x * 100 + '%');
+  card.style.setProperty('--high', y * 100 + '%');
+  card.style.setProperty('--pitch', (.5 - y) * 16 + 'deg');
+  card.style.setProperty('--yaw', (x - .5) * 18 + 'deg');
+  card.style.setProperty('--lift', '-5px');
+  card.style.setProperty('--shadow-x', (.5 - x) * 13 + 'px');
+  card.style.setProperty('--shadow-y', 10 + (.5 - y) * 8 + 'px');
+};
+deck.onpointerleave = settleHover;
+deck.onpointerup = e => {
+  if (!start || start.id !== e.pointerId) return;
+  const dx = e.clientX - start.x;
+  swiped = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - start.y);
+  start = null;
+  if (swiped) browse(dx < 0 ? 1 : -1);
+};
+deck.onpointercancel = () => { settleHover(); start = null; swiped = true; };
+deck.onclick = e => {
+  if (moving || (swiped && e.detail)) return;
+  const card = cards[order[0]];
+  flip(card, !card.classList.contains('flipped'));
+};
+document.onkeydown = e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.target.isContentEditable || e.target.closest?.('textarea,select,input:not([type="file"])')) return;
+  if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  browse(e.key === 'ArrowRight' ? 1 : -1);
+};
+document.querySelector('#photos').onchange = e => {
+  const files = Array.from(e.target.files).slice(0, 5);
+  const first = files.length === 5 ? 0 : order[0];
+  files.forEach((file, offset) => {
+    const index = (first + offset) % 5;
+    const card = cards[index];
+    const image = card.querySelector('img');
+    const backPhoto = card.querySelector('.back-photo');
+    const emptyBack = card.querySelector('.empty-back');
+    const oldUrl = image.getAttribute('src');
+    const initials = card.querySelector('.initials');
+    image.onload = () => {
+      image.hidden = false;
+      initials.hidden = true;
+      backPhoto.src = image.src;
+      backPhoto.alt = 'Photo for ' + names[index];
+      backPhoto.hidden = false;
+      emptyBack.hidden = true;
+    };
+    image.onerror = () => {
+      backPhoto.removeAttribute('src');
+      backPhoto.hidden = true;
+      emptyBack.hidden = false;
+      image.hidden = true;
+      initials.hidden = false;
+      statusLine.textContent = 'Could not display ' + file.name + '. Try a JPG or PNG.';
+    };
+    image.src = URL.createObjectURL(file);
+    if (oldUrl) URL.revokeObjectURL(oldUrl);
+    flip(card, false);
+  });
+  e.target.value = '';
+};
+render();
