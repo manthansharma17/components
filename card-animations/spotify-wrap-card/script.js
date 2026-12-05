@@ -73,6 +73,7 @@ function render() {
   });
   statusLine.textContent = names[order[0]] + ' · Card ' + (order[0] + 1) + ' of 5';
 }
+
 let moving = false;
 async function browse(direction) {
   if (moving) return;
