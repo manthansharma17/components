@@ -1,4 +1,4 @@
-const names = ['Aparna Rai', 'Bucci', 'Bubbu', 'Kum Kum', 'Shree'];
+const names = ['Seedhe Maut', 'Kendrik Lamar', 'Karan Aujla', 'Doja Cat', 'The Weeknd'];
 const deck = document.querySelector('#deck');
 const statusLine = document.querySelector('#status');
 const order = names.map((_, i) => i);
