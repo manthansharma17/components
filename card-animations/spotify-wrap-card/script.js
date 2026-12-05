@@ -188,3 +188,55 @@ document.querySelector('#photos').onchange = e => {
   e.target.value = '';
 };
 render();
+
+const sky = document.querySelector('.sky');
+for (let row = 0; row < 7; row++) {
+  for (let col = 0; col < 6; col++) {
+    const star = document.createElement('i');
+    star.style.left = ((col + Math.random()) / 6 * 100) + '%';
+    star.style.top = ((row + Math.random()) / 7 * 100) + '%';
+    star.style.setProperty('--size', (3 + Math.random() * 7) + 'px');
+    star.style.setProperty('--period', (2 + Math.random() * 3) + 's');
+    star.style.setProperty('--delay', (-Math.random() * 6) + 's');
+    sky.append(star);
+  }
+}
+
+window.onSpotifyIframeApiReady = api => {
+  api.createController(document.querySelector('#music-slot'), {
+    uri: 'spotify:track:0UV5zxRMz6AO4ZwUOZNIKI', width:'100%', height:80
+  }, controller => {
+    const startButton = document.querySelector('#start-song');
+    const gestures = new AbortController();
+    const options = { capture:true, signal:gestures.signal };
+    let ready = false;
+
+    function requestPlay() {
+      if (ready) controller.play();
+    }
+
+    function started() {
+      gestures.abort();
+      startButton.hidden = true;
+    }
+
+    controller.addListener('playback_started', started);
+    controller.addListener('playback_update', event => {
+      if (event.data.isPaused === false && event.data.position > 0) started();
+    });
+    controller.addListener('ready', () => {
+      ready = true;
+      startButton.hidden = gestures.signal.aborted;
+      if (!gestures.signal.aborted) requestPlay();
+    });
+
+    document.addEventListener('pointerup', requestPlay, options);
+    document.addEventListener('keydown', event => {
+      if (!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+          ['ArrowRight', 'ArrowLeft', 'Enter', ' '].includes(event.key)) requestPlay();
+    }, options);
+    startButton.addEventListener('click', event => {
+      if (event.detail === 0) requestPlay();
+    }, options);
+  });
+};
