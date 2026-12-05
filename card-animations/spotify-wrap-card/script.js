@@ -31,48 +31,6 @@ function render() {
   });
   statusLine.textContent = names[order[0]] + ' · Card ' + (order[0] + 1) + ' of 5';
 }
-let moving = false;
-async function browse(direction) {
-  if (moving) return;
-  moving = true;
-  settleHover();
-  const outgoing = cards[order[0]];
-  const focused = outgoing === document.activeElement;
-  const center = {transform:'translate(0,0) rotate(0)', opacity:1};
-  const away = {transform:'translate(-95%, -3%) rotate(-14deg)', opacity:0};
-  const timing = {duration:matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300, fill:'both', easing:'ease-out'};
-  let animation;
-  try {
-    if (direction > 0) {
-      animation = outgoing.animate([center, away], timing);
-      await animation.finished;
-      order.push(order.shift());
-      render();
-    } else {
-      order.unshift(order.pop());
-      render();
-      animation = cards[order[0]].animate([away, center], timing);
-      await animation.finished;
-    }
-  } finally {
-    animation?.cancel();
-    moving = false;
-    if (focused) cards[order[0]].focus({preventScroll:true});
-  }
-}
-
-function render() {
-  order.forEach((index, depth) => {
-    const card = cards[index];
-    card.style.setProperty('--x', depth * 10 + 'px');
-    card.style.setProperty('--y', depth * 6 + 'px');
-    card.style.setProperty('--angle', depth * .55 + 'deg');
-    card.style.zIndex = 5 - depth;
-    card.inert = depth > 0;
-    flip(card, false);
-  });
-  statusLine.textContent = names[order[0]] + ' · Card ' + (order[0] + 1) + ' of 5';
-}
 
 let moving = false;
 async function browse(direction) {
