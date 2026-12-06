@@ -81,3 +81,73 @@ header p {
       var(--dark),
       #11111b 75%
     );
+      border: 1px solid #ffffff20;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  transform-style: preserve-3d;
+  will-change: transform;
+
+  transition:
+    transform 700ms cubic-bezier(.2, .8, .2, 1),
+    border-color 400ms,
+    box-shadow 400ms;
+
+  box-shadow: 0 25px 60px #0007;
+  text-align: left;
+  cursor: crosshair;
+}
+
+.card.active {
+  transition:
+    transform 100ms linear,
+    border-color 300ms,
+    box-shadow 300ms;
+
+  border-color: var(--accent);
+
+  box-shadow:
+    0 30px 70px #0008,
+    0 0 35px color-mix(
+      in srgb,
+      var(--accent) 20%,
+      transparent
+    );
+}
+
+/* Color Themes */
+
+.purple {
+  --accent: #b794ff;
+  --dark: #4b287d;
+}
+
+.blue {
+  --accent: #67e8f9;
+  --dark: #164c69;
+}
+
+.pink {
+  --accent: #f9a8d4;
+  --dark: #70294e;
+}
+
+/* Cursor Spotlight */
+
+.spotlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background: radial-gradient(
+    350px circle at var(--mouse-x) var(--mouse-y),
+    #ffffff30,
+    transparent 65%
+  );
+
+  opacity: 0;
+  transition: opacity 400ms;
+}
