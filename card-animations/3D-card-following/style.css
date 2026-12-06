@@ -151,3 +151,80 @@ header p {
   opacity: 0;
   transition: opacity 400ms;
 }
+
+.card.active .spotlight {
+  opacity: 1;
+}
+
+/* Top Section */
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #ffffff90;
+
+  transform: translateZ(25px);
+}
+
+.card-top span:last-child {
+  font-size: 24px;
+  color: var(--accent);
+}
+
+/* Floating 3D Visual */
+
+.visual {
+  position: relative;
+  height: 180px;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transform: translateZ(65px);
+  pointer-events: none;
+}
+
+.orb {
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle at 30% 25%,
+    white,
+    var(--accent) 25%,
+    var(--dark) 60%,
+    #08080f 95%
+  );
+
+  box-shadow:
+    inset -15px -20px 35px #0008,
+    0 0 45px var(--dark);
+
+  animation: float 5s ease-in-out infinite;
+}
+
+.ring {
+  position: absolute;
+  width: 190px;
+  height: 65px;
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+}
+
+.ring-1 {
+  transform: rotate(-30deg) translateZ(20px);
+}
+
+.ring-2 {
+  transform: rotate(30deg) translateZ(-20px);
+  opacity: .35;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
