@@ -228,3 +228,55 @@ header p {
   0%, 100% {
     transform: translateY(0);
   }
+    50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* Card Content */
+
+.content {
+  transform: translateZ(45px);
+}
+
+.category {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--accent);
+}
+
+.content h2 {
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -2px;
+  margin: 12px 0;
+}
+
+.content p {
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 15px;
+  border-top: 1px solid #ffffff20;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #ffffff90;
+  transform: translateZ(25px);
+}
+
+.card-footer span:last-child {
+  font-size: 22px;
+  color: var(--accent);
+}
+
+footer {
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #666;
+}
