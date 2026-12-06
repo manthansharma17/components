@@ -72,3 +72,38 @@ wrappers.forEach(wrapper => {
     });
 
   });
+ // Calculate 3D rotation
+    const rotateX = -normalizedY * maxRotation;
+    const rotateY = normalizedX * maxRotation;
+
+    // Magnetic movement
+    const translateX = normalizedX * magneticStrength;
+    const translateY = normalizedY * magneticStrength;
+
+    cancelAnimationFrame(frame);
+
+    frame = requestAnimationFrame(() => {
+
+      card.classList.add("active");
+
+      card.style.transform = `
+        translate3d(${translateX}px, ${translateY}px, 30px)
+        rotateX(${rotateX}deg)
+        rotateY(${rotateY}deg)
+        scale(1.04)
+      `;
+
+      // Move spotlight with cursor
+      card.style.setProperty(
+        "--mouse-x",
+        `${mouseX}px`
+      );
+
+      card.style.setProperty(
+        "--mouse-y",
+        `${mouseY}px`
+      );
+
+    });
+
+  });
