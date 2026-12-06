@@ -1,0 +1,83 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at center, #201b30, transparent 70%),
+    #08090d;
+  color: white;
+  font-family: "Space Grotesk", sans-serif;
+  display: grid;
+  place-items: center;
+  overflow-x: hidden;
+}
+
+.container {
+  width: min(1200px, 92%);
+  padding: 70px 0;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #92929f;
+}
+
+header h1 {
+  font-size: clamp(36px, 6vw, 70px);
+  letter-spacing: -3px;
+  margin: 20px 0 12px;
+}
+
+header h1 span {
+  background: linear-gradient(90deg, #c4b5fd, #67e8f9);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+header p {
+  color: #888;
+  font-size: 14px;
+}
+
+/* Gallery */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+  margin: 65px auto;
+  max-width: 1050px;
+}
+
+.card-wrapper {
+  perspective: 1000px;
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+/* Card */
+
+.card {
+  --accent: #a78bfa;
+  --dark: #33205d;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+
+  position: relative;
+  height: 420px;
+  padding: 25px;
+  border-radius: 24px;
+
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      var(--dark),
+      #11111b 75%
+    );
