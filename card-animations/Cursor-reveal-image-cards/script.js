@@ -51,3 +51,37 @@ cards.forEach(card => {
       Math.abs(currentX - targetX) > 0.1 ||
       Math.abs(currentY - targetY) > 0.1 ||
       Math.abs(currentRadius - targetRadius) > 0.1;
+          if (isMoving) {
+      frame = requestAnimationFrame(render);
+    } else {
+
+      currentX = targetX;
+      currentY = targetY;
+      currentRadius = targetRadius;
+
+      card.style.setProperty("--x", `${currentX}px`);
+      card.style.setProperty("--y", `${currentY}px`);
+      card.style.setProperty(
+        "--radius",
+        `${currentRadius}px`
+      );
+
+      frame = null;
+    }
+  }
+
+  function animate() {
+    if (frame === null) {
+      frame = requestAnimationFrame(render);
+    }
+  }
+
+  function updatePosition(event) {
+
+    const rect = card.getBoundingClientRect();
+
+    targetX = event.clientX - rect.left;
+    targetY = event.clientY - rect.top;
+
+    animate();
+  }
