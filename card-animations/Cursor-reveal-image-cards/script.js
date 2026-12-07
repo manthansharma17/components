@@ -123,3 +123,25 @@ cards.forEach(card => {
 
   card.addEventListener("pointerleave", reset);
   card.addEventListener("pointercancel", reset);
+   // Mobile touch support
+  card.addEventListener("pointerup", event => {
+    if (event.pointerType !== "mouse") {
+      reset();
+    }
+  });
+
+  // Keyboard accessibility
+  card.addEventListener("focus", () => {
+
+    targetX = card.clientWidth / 2;
+    targetY = card.clientHeight / 2;
+    targetRadius = revealRadius;
+
+    card.classList.add("active");
+
+    animate();
+  });
+
+  card.addEventListener("blur", reset);
+
+});
