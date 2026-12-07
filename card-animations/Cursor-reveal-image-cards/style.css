@@ -51,3 +51,62 @@ header p {
   gap: 22px;
   margin: 55px auto;
 }
+/* Card */
+
+.card {
+  --x: 50%;
+  --y: 50%;
+  --radius: 0px;
+
+  position: relative;
+  height: 460px;
+  overflow: hidden;
+  isolation: isolate;
+
+  border: 1px solid #ffffff20;
+  border-radius: 18px;
+  background: #191919;
+
+  cursor: crosshair;
+  touch-action: pan-y;
+
+  transition:
+    transform 500ms ease,
+    border-color 500ms ease,
+    box-shadow 500ms ease;
+}
+
+.card.active {
+  transform: translateY(-8px);
+  border-color: #ffffff60;
+  box-shadow: 0 25px 60px #0008;
+}
+
+/* Image Layers */
+
+.image {
+  position: absolute;
+  inset: 0;
+
+  background-image: var(--image);
+  background-position: center;
+  background-size: cover;
+
+  transition: transform 900ms cubic-bezier(.2,.8,.2,1);
+}
+
+.monochrome {
+  filter: grayscale(100%) brightness(.7);
+}
+
+.colored {
+  clip-path: circle(
+    var(--radius) at var(--x) var(--y)
+  );
+
+  will-change: clip-path;
+}
+
+.card.active .image {
+  transform: scale(1.06);
+}
