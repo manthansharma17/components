@@ -85,3 +85,41 @@ cards.forEach(card => {
 
     animate();
   }
+
+    // Activate reveal
+  card.addEventListener("pointerenter", event => {
+
+    const rect = card.getBoundingClientRect();
+
+    currentX = targetX = event.clientX - rect.left;
+    currentY = targetY = event.clientY - rect.top;
+
+    targetRadius = revealRadius;
+
+    card.classList.add("active");
+
+    animate();
+  });
+
+  // Follow cursor
+  card.addEventListener("pointermove", event => {
+
+    targetRadius = revealRadius;
+
+    card.classList.add("active");
+
+    updatePosition(event);
+  });
+
+  // Reset animation
+  function reset() {
+
+    targetRadius = 0;
+
+    card.classList.remove("active");
+
+    animate();
+  }
+
+  card.addEventListener("pointerleave", reset);
+  card.addEventListener("pointercancel", reset);
