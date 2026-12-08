@@ -73,3 +73,33 @@ cards.forEach((card, index) => {
   function lerp(start, end, amount) {
     return start + (end - start) * amount;
   }
+
+    // Animation loop
+  function animate() {
+
+    if (reducedMotion.matches) {
+      currentStrength = 0;
+      targetStrength = 0;
+      displacement.setAttribute("scale", "0");
+      frame = null;
+      return;
+    }
+
+    currentStrength = lerp(
+      currentStrength,
+      targetStrength,
+      smoothness
+    );
+
+    phase += 0.035;
+
+    const frequencyX =
+      0.025 + Math.sin(phase) * 0.008;
+
+    const frequencyY =
+      0.04 + Math.cos(phase) * 0.01;
+
+    turbulence.setAttribute(
+      "baseFrequency",
+      `${frequencyX} ${frequencyY}`
+    );
