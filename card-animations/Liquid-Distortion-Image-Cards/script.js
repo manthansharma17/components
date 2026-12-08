@@ -174,3 +174,23 @@ cards.forEach((card, index) => {
     startAnimation();
 
   });
+// Restore original image
+  function reset() {
+
+    targetStrength = 0;
+
+    previousX = null;
+    previousY = null;
+    previousTime = null;
+
+    startAnimation();
+  }
+
+  card.addEventListener("pointerleave", reset);
+  card.addEventListener("pointercancel", reset);
+
+  card.addEventListener("pointerup", event => {
+    if (event.pointerType !== "mouse") {
+      reset();
+    }
+  });
