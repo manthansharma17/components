@@ -103,3 +103,31 @@ cards.forEach((card, index) => {
       "baseFrequency",
       `${frequencyX} ${frequencyY}`
     );
+  displacement.setAttribute(
+      "scale",
+      currentStrength.toFixed(2)
+    );
+
+    // Gradually reduce distortion
+    targetStrength *= decay;
+
+    if (
+      currentStrength > 0.1 ||
+      targetStrength > 0.1
+    ) {
+      frame = requestAnimationFrame(animate);
+    } else {
+      currentStrength = 0;
+      targetStrength = 0;
+
+      displacement.setAttribute("scale", "0");
+
+      frame = null;
+    }
+  }
+
+  function startAnimation() {
+    if (frame === null && !reducedMotion.matches) {
+      frame = requestAnimationFrame(animate);
+    }
+  }
