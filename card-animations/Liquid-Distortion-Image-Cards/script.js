@@ -131,3 +131,36 @@ cards.forEach((card, index) => {
       frame = requestAnimationFrame(animate);
     }
   }
+// Cursor velocity tracking
+  card.addEventListener("pointermove", event => {
+
+    if (reducedMotion.matches) return;
+
+    const now = performance.now();
+
+    let velocity = 0;
+
+    if (previousX !== null && previousTime !== null) {
+
+      const deltaX = event.clientX - previousX;
+      const deltaY = event.clientY - previousY;
+
+      const distance = Math.hypot(deltaX, deltaY);
+      const elapsed = Math.max(now - previousTime, 1);
+
+      // Normalize movement to approximately 60 FPS
+      velocity = distance / elapsed * 16.67;
+    }
+
+    targetStrength = Math.min(
+      maxDistortion,
+      12 + velocity * sensitivity
+    );
+
+    previousX = event.clientX;
+    previousY = event.clientY;
+    previousTime = now;
+
+    startAnimation();
+
+  });
