@@ -164,3 +164,13 @@ cards.forEach((card, index) => {
     startAnimation();
 
   });
+ // Initial ripple
+  card.addEventListener("pointerenter", () => {
+
+    if (reducedMotion.matches) return;
+
+    targetStrength = 30;
+
+    startAnimation();
+
+  });
