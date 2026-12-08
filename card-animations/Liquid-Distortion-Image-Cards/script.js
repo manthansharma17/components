@@ -194,3 +194,14 @@ cards.forEach((card, index) => {
       reset();
     }
   });
+  // Keyboard accessibility
+  card.addEventListener("focus", () => {
+    if (reducedMotion.matches) return;
+
+    targetStrength = 30;
+    startAnimation();
+  });
+
+  card.addEventListener("blur", reset);
+
+});
