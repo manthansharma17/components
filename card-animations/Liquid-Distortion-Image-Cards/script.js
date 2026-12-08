@@ -20,3 +20,56 @@ cards.forEach((card, index) => {
 
   const image = card.querySelector("img");
   const filterId = `liquid-filter-${index}`;
+  // Create independent SVG filter
+  const filter = document.createElementNS(
+    SVG_NS, "filter"
+  );
+
+  filter.setAttribute("id", filterId);
+  filter.setAttribute("x", "-30%");
+  filter.setAttribute("y", "-30%");
+  filter.setAttribute("width", "160%");
+  filter.setAttribute("height", "160%");
+
+  // Generate procedural noise
+  const turbulence = document.createElementNS(
+    SVG_NS, "feTurbulence"
+  );
+
+  turbulence.setAttribute("type", "fractalNoise");
+  turbulence.setAttribute("baseFrequency", "0.025 0.04");
+  turbulence.setAttribute("numOctaves", "2");
+  turbulence.setAttribute("seed", index + 3);
+  turbulence.setAttribute("result", "noise");
+
+  // Distort image using noise
+  const displacement = document.createElementNS(
+    SVG_NS, "feDisplacementMap"
+  );
+
+  displacement.setAttribute("in", "SourceGraphic");
+  displacement.setAttribute("in2", "noise");
+  displacement.setAttribute("scale", "0");
+  displacement.setAttribute("xChannelSelector", "R");
+  displacement.setAttribute("yChannelSelector", "G");
+
+  filter.appendChild(turbulence);
+  filter.appendChild(displacement);
+  definitions.appendChild(filter);
+
+  image.style.filter = `url(#${filterId})`;
+
+  // Animation state
+  let currentStrength = 0;
+  let targetStrength = 0;
+
+  let previousX = null;
+  let previousY = null;
+  let previousTime = null;
+
+  let phase = 0;
+  let frame = null;
+
+  function lerp(start, end, amount) {
+    return start + (end - start) * amount;
+  }
