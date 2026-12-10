@@ -206,3 +206,91 @@ header p {
 
   margin-top: 8px;
 }
+
+/* Gallery Navigation */
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 35px;
+
+  margin-top: 5px;
+}
+
+.navigation button {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 50%;
+  border: 1px solid #ffffff30;
+
+  background: transparent;
+  color: var(--foreground);
+
+  font-size: 20px;
+
+  cursor: pointer;
+
+  transition:
+    background 300ms,
+    color 300ms,
+    transform 300ms;
+}
+
+.navigation button:hover:not(:disabled) {
+  background: var(--foreground);
+  color: var(--background);
+  transform: scale(1.08);
+}
+
+.navigation button:disabled {
+  opacity: .3;
+  cursor: default;
+}
+
+.indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#counter {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.progress-track {
+  width: 150px;
+  height: 2px;
+
+  background: #ffffff20;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 50%;
+
+  background: var(--accent);
+}
+
+/* Footer */
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+
+  margin: 50px 5% 0;
+  padding-top: 20px;
+
+  border-top: 1px solid #ffffff15;
+
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
