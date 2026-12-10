@@ -81,3 +81,38 @@ function render() {
       0.72,
       1 - Math.abs(offset) * 0.045
     );
+
+     // Reduce opacity away from center
+    const opacity = Math.max(
+      0.25,
+      1 - Math.abs(offset) * 0.13
+    );
+
+    card.style.transform = `
+      translate(-50%, -50%)
+      translate3d(${x}px, ${y}px, 0)
+      rotate(${rotation}deg)
+      scale(${scale})
+    `;
+
+    card.style.opacity = opacity;
+
+    card.style.zIndex =
+      100 - Math.round(Math.abs(offset) * 10);
+
+  });
+
+  // Update counter
+  const activeIndex = Math.round(current);
+
+  counter.textContent =
+    `${String(activeIndex + 1).padStart(2, "0")} / ${String(totalCards).padStart(2, "0")}`;
+
+  // Update progress indicator
+  progressBar.style.width =
+    `${((current + 1) / totalCards) * 100}%`;
+
+  prevButton.disabled = target <= 0;
+  nextButton.disabled = target >= totalCards - 1;
+
+}
