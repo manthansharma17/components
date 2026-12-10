@@ -1,0 +1,107 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --background: #101110;
+  --foreground: #e7e8e0;
+  --muted: #85877e;
+  --accent: #c7cdb5;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Space Grotesk", sans-serif;
+  overflow-x: hidden;
+}
+
+.container {
+  min-height: 100vh;
+  padding: 30px 0;
+}
+
+/* Navigation */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 5% 25px;
+
+  border-bottom: 1px solid #ffffff15;
+
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+.logo {
+  color: var(--foreground);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+/* Heading */
+
+header {
+  text-align: center;
+  padding: 65px 20px 0;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: var(--muted);
+}
+
+header h1 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(38px, 6.5vw, 88px);
+  font-weight: 400;
+  letter-spacing: -3px;
+  line-height: 1.15;
+  margin: 20px 0;
+}
+
+header h1 i {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+header p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Curved Gallery */
+
+.gallery {
+  position: relative;
+
+  width: 100%;
+  height: 540px;
+
+  overflow: hidden;
+
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+
+  outline: none;
+}
+
+.gallery:active {
+  cursor: grabbing;
+}
+
+.gallery:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -5px;
+}
