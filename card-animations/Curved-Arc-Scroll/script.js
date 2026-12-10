@@ -304,3 +304,8 @@ gallery.addEventListener("keydown", event => {
   }
 
 });
+// Responsive repositioning
+window.addEventListener("resize", render);
+
+// Initialize gallery
+render();
