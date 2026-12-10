@@ -294,3 +294,68 @@ footer {
   letter-spacing: 3px;
   color: var(--muted);
 }
+/* Responsive */
+
+@media (max-width: 768px) {
+
+  .gallery {
+    height: 440px;
+  }
+
+  .card {
+    width: 200px;
+    height: 290px;
+  }
+
+  header {
+    padding-top: 45px;
+  }
+
+  header h1 {
+    letter-spacing: -1.5px;
+  }
+
+  .navbar span:nth-child(2) {
+    display: none;
+  }
+
+  .content h2 {
+    font-size: 29px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .gallery {
+    height: 390px;
+  }
+
+  .card {
+    width: 165px;
+    height: 245px;
+  }
+
+  .content {
+    left: 15px;
+    bottom: 18px;
+  }
+
+  .content h2 {
+    font-size: 25px;
+  }
+
+  .navigation {
+    gap: 20px;
+  }
+
+  footer {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
+}
