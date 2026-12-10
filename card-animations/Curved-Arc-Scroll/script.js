@@ -196,3 +196,34 @@ gallery.addEventListener("wheel", event => {
   snapTimer = setTimeout(snapToCard, 180);
 
 }, { passive: false });
+
+// Mouse and touch dragging
+gallery.addEventListener("pointerdown", event => {
+
+  if (!event.isPrimary || event.button !== 0) return;
+
+  clearTimeout(snapTimer);
+
+  isDragging = true;
+
+  startX = event.clientX;
+  dragOrigin = target;
+  pointerId = event.pointerId;
+
+  gallery.setPointerCapture(pointerId);
+
+});
+
+gallery.addEventListener("pointermove", event => {
+
+  if (!isDragging || event.pointerId !== pointerId) {
+    return;
+  }
+
+  const distance = startX - event.clientX;
+
+  moveTo(
+    dragOrigin + distance / getSpacing()
+  );
+
+});
