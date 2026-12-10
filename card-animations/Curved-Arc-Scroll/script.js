@@ -1,0 +1,83 @@
+const gallery = document.querySelector(".gallery");
+const cards = [...document.querySelectorAll(".card")];
+
+const counter = document.getElementById("counter");
+const progressBar = document.querySelector(".progress-bar");
+
+const prevButton = document.getElementById("prev");
+const nextButton = document.getElementById("next");
+
+const totalCards = cards.length;
+
+const reducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+);
+
+// Animation configuration
+const curveStrength = 0.32;
+const smoothness = 0.075;
+const scrollSensitivity = 0.0035;
+
+// Gallery state
+let current = 2;
+let target = 2;
+
+let animationFrame = null;
+let snapTimer = null;
+
+// Drag state
+let isDragging = false;
+let startX = 0;
+let dragOrigin = 0;
+let pointerId = null;
+
+// Restrict gallery boundaries
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+// Smooth interpolation
+function lerp(start, end, amount) {
+  return start + (end - start) * amount;
+}
+
+// Responsive spacing
+function getSpacing() {
+
+  if (window.innerWidth < 480) {
+    return 180;
+  }
+
+  if (window.innerWidth < 768) {
+    return 220;
+  }
+
+  return 275;
+}
+
+// Render curved card positions
+function render() {
+
+  const spacing = getSpacing();
+
+  const radius = spacing / curveStrength;
+
+  cards.forEach((card, index) => {
+
+    const offset = index - current;
+
+    // Calculate position along circular arc
+    const angle = offset * curveStrength;
+
+    const x = Math.sin(angle) * radius;
+
+    const y = (1 - Math.cos(angle)) * radius;
+
+    // Convert radians to degrees
+    const rotation = angle * (180 / Math.PI);
+
+    // Cards become smaller away from center
+    const scale = Math.max(
+      0.72,
+      1 - Math.abs(offset) * 0.045
+    );
