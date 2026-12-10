@@ -116,3 +116,83 @@ function render() {
   nextButton.disabled = target >= totalCards - 1;
 
 }
+
+// Animation loop
+function animate() {
+
+  const amount = reducedMotion.matches
+    ? 1
+    : smoothness;
+
+  current = lerp(current, target, amount);
+
+  if (Math.abs(target - current) < 0.001) {
+    current = target;
+  }
+
+  render();
+
+  if (current !== target) {
+    animationFrame = requestAnimationFrame(animate);
+  } else {
+    animationFrame = null;
+  }
+
+}
+
+// Start animation when needed
+function startAnimation() {
+
+  if (animationFrame === null) {
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+}
+
+// Update target position
+function moveTo(value) {
+
+  target = clamp(value, 0, totalCards - 1);
+
+  startAnimation();
+
+}
+
+// Snap to nearest card
+function snapToCard() {
+  moveTo(Math.round(target));
+}
+
+// Mouse wheel scrolling
+gallery.addEventListener("wheel", event => {
+
+  if (event.ctrlKey) return;
+
+  let delta =
+    Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ? event.deltaX
+      : event.deltaY;
+
+  // Normalize wheel delta units
+  if (event.deltaMode === 1) delta *= 16;
+  if (event.deltaMode === 2) delta *= gallery.clientHeight;
+
+  // Allow normal page scrolling at gallery boundaries
+  if (
+    (target <= 0 && delta < 0) ||
+    (target >= totalCards - 1 && delta > 0)
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  moveTo(
+    target + delta * scrollSensitivity
+  );
+
+  clearTimeout(snapTimer);
+
+  snapTimer = setTimeout(snapToCard, 180);
+
+}, { passive: false });
