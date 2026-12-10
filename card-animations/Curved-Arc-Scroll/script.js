@@ -227,3 +227,80 @@ gallery.addEventListener("pointermove", event => {
   );
 
 });
+
+// End drag
+function endDrag(event) {
+
+  if (!isDragging || event.pointerId !== pointerId) {
+    return;
+  }
+
+  isDragging = false;
+
+  if (gallery.hasPointerCapture(pointerId)) {
+    gallery.releasePointerCapture(pointerId);
+  }
+
+  pointerId = null;
+
+  snapToCard();
+
+}
+
+gallery.addEventListener("pointerup", endDrag);
+gallery.addEventListener("pointercancel", endDrag);
+gallery.addEventListener("lostpointercapture", endDrag);
+
+// Navigation buttons
+nextButton.addEventListener("click", () => {
+
+  clearTimeout(snapTimer);
+
+  moveTo(Math.round(target) + 1);
+
+});
+
+prevButton.addEventListener("click", () => {
+
+  clearTimeout(snapTimer);
+
+  moveTo(Math.round(target) - 1);
+
+});
+
+// Keyboard navigation
+gallery.addEventListener("keydown", event => {
+
+  if (event.key === "ArrowRight") {
+
+    event.preventDefault();
+
+    moveTo(Math.round(target) + 1);
+
+  }
+
+  if (event.key === "ArrowLeft") {
+
+    event.preventDefault();
+
+    moveTo(Math.round(target) - 1);
+
+  }
+
+  if (event.key === "Home") {
+
+    event.preventDefault();
+
+    moveTo(0);
+
+  }
+
+  if (event.key === "End") {
+
+    event.preventDefault();
+
+    moveTo(totalCards - 1);
+
+  }
+
+});
