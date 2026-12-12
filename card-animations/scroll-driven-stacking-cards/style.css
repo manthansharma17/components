@@ -133,3 +133,95 @@ body {
 .card-wrapper:last-child {
   margin-bottom: 0;
 }
+/* Main Card */
+
+.card {
+  --scale: 1;
+  --brightness: 1;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  min-height: 520px;
+
+  border-radius: 20px;
+  overflow: hidden;
+
+  color: #1b1d18;
+
+  transform: scale(var(--scale));
+  transform-origin: center top;
+
+  filter: brightness(var(--brightness));
+
+  box-shadow: 0 -10px 60px #0003;
+
+  will-change: transform, filter;
+}
+
+/* Card Themes */
+
+.card-one {
+  background: #d9ded0;
+}
+
+.card-two {
+  background: #d8c7b6;
+}
+
+.card-three {
+  background: #b8c9bd;
+}
+
+.card-four {
+  background: #b9c6d2;
+}
+
+/* Content */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding: 40px;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #45483f;
+}
+
+.card-body {
+  padding: 40px 0;
+}
+
+.category {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #55594f;
+}
+
+.card-body h2 {
+  font-family: "Playfair Display", serif;
+
+  font-size: clamp(48px, 6vw, 90px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -4px;
+
+  margin: 20px 0;
+}
+
+.card-body p {
+  max-width: 310px;
+
+  font-size: 14px;
+  line-height: 1.8;
+  color: #45483f;
+}
