@@ -116,3 +116,33 @@ function handleScroll() {
 
 }
 
+window.addEventListener(
+  "scroll",
+  handleScroll,
+  { passive: true }
+);
+
+window.addEventListener(
+  "resize",
+  setupCards
+);
+
+reducedMotion.addEventListener(
+  "change",
+  setupCards
+);
+
+// Back to top button
+backToTop.addEventListener("click", () => {
+
+  window.scrollTo({
+    top: 0,
+    behavior: reducedMotion.matches
+      ? "instant"
+      : "smooth"
+  });
+
+});
+
+// Initialize
+setupCards();
