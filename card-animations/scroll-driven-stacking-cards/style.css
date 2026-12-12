@@ -335,3 +335,44 @@ body {
   background: var(--foreground);
   color: var(--background);
 }
+/* Footer */
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 25px 5%;
+
+  border-top: 1px solid #ffffff15;
+
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+
+  .card {
+    min-height: 450px;
+  }
+
+  .content {
+    padding: 28px;
+  }
+
+  .card-body h2 {
+    font-size: 55px;
+    letter-spacing: -2px;
+  }
+
+  .hero h1 {
+    letter-spacing: -3px;
+  }
+
+  .navbar span:nth-child(2) {
+    display: none;
+  }
+}
