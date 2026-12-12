@@ -83,3 +83,36 @@ function updateCards() {
       0,
       1
     );
+// Scale down previous card
+    const scale =
+      1 - progress * scaleStrength;
+
+    // Darken previous card
+    const brightness =
+      1 - progress * brightnessStrength;
+
+    card.style.setProperty(
+      "--scale",
+      scale.toFixed(4)
+    );
+
+    card.style.setProperty(
+      "--brightness",
+      brightness.toFixed(4)
+    );
+
+  });
+
+}
+
+// Optimize scroll events
+function handleScroll() {
+
+  if (frame === null) {
+
+    frame = requestAnimationFrame(updateCards);
+
+  }
+
+}
+
