@@ -42,3 +42,44 @@ function setupCards() {
   updateCards();
 
 }
+// Calculate animation based on scroll position
+function updateCards() {
+
+  frame = null;
+
+  wrappers.forEach((wrapper, index) => {
+
+    const card = wrapper.querySelector(".card");
+
+    const nextWrapper = wrappers[index + 1];
+
+    // Last card remains at full size
+    if (!nextWrapper || reducedMotion.matches) {
+
+      card.style.setProperty("--scale", 1);
+      card.style.setProperty("--brightness", 1);
+
+      return;
+
+    }
+
+    const nextRect =
+      nextWrapper.getBoundingClientRect();
+
+    const currentRect =
+      wrapper.getBoundingClientRect();
+
+    const nextStickyTop = parseFloat(
+      getComputedStyle(nextWrapper).top
+    );
+
+    // Distance before the next card starts stacking
+    const distance =
+      nextRect.top - nextStickyTop;
+
+    // Calculate progress between 0 and 1
+    const progress = clamp(
+      1 - distance / currentRect.height,
+      0,
+      1
+    );
