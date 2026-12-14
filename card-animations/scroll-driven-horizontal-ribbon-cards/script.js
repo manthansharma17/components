@@ -43,3 +43,102 @@ function clamp(value, min, max) {
 function lerp(start, end, amount) {
   return start + (end - start) * amount;
 }
+// Calculate horizontal travel distance
+
+function setupRibbon() {
+
+  if (reducedMotion.matches) {
+
+    section.style.height = "auto";
+    track.style.transform = "none";
+
+    return;
+  }
+
+  maxDistance = Math.max(
+    0,
+    track.scrollWidth - sticky.clientWidth
+  );
+
+  // Convert horizontal distance into vertical scroll space
+
+  section.style.height = `
+    ${sticky.offsetHeight + maxDistance * scrollSpeed}px
+  `;
+
+  updateScrollProgress();
+
+}
+
+// Calculate scroll progress
+
+function updateScrollProgress() {
+
+  if (reducedMotion.matches) return;
+
+  const rect = section.getBoundingClientRect();
+
+  const scrollableDistance =
+    section.offsetHeight - sticky.offsetHeight;
+
+  targetProgress = scrollableDistance > 0
+    ? clamp(-rect.top / scrollableDistance, 0, 1)
+    : 0;
+
+  startAnimation();
+
+}
+
+// Render ribbon
+
+function render() {
+
+  // Horizontal movement
+
+  const horizontalPosition =
+    -currentProgress * maxDistance;
+
+  track.style.transform = `
+    translate3d(${horizontalPosition}px, 0, 0)
+  `;
+
+  // Responsive wave amplitude
+
+  const amplitude = window.innerWidth < 768
+    ? waveAmplitude * 0.55
+    : waveAmplitude;
+
+  cards.forEach((card, index) => {
+
+    const phase =
+      index * waveFrequency -
+      currentProgress * waveSpeed;
+
+    // Vertical wave movement
+
+    const y =
+      Math.sin(phase) * amplitude;
+
+    // Card rotation
+
+    const rotation =
+      Math.cos(phase) * rotationStrength;
+
+    card.style.transform = `
+      translate3d(0, ${y}px, 0)
+      rotate(${rotation}deg)
+    `;
+
+    // Image parallax
+
+    const image = card.querySelector("img");
+
+    const parallax =
+      Math.sin(phase) * parallaxStrength;
+
+    image.style.transform = `
+      translate3d(${parallax}px, 0, 0)
+      scale(1.15)
+    `;
+
+  });
