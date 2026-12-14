@@ -142,3 +142,110 @@ function render() {
     `;
 
   });
+   // Update progress indicator
+
+  progressBar.style.transform = `
+    scaleX(${currentProgress})
+  `;
+
+  percentage.textContent =
+    `${String(
+      Math.round(currentProgress * 100)
+    ).padStart(2, "0")}%`;
+
+}
+
+// Smooth animation loop
+
+function animate(time) {
+
+  if (reducedMotion.matches) {
+
+    animationFrame = null;
+    previousTime = null;
+
+    return;
+  }
+
+  const deltaTime = previousTime === null
+    ? 16.67
+    : Math.min(time - previousTime, 50);
+
+  previousTime = time;
+
+  // Frame-rate-independent smoothing
+
+  const amount =
+    1 - Math.pow(1 - smoothness, deltaTime / 16.67);
+
+  currentProgress = lerp(
+    currentProgress,
+    targetProgress,
+    amount
+  );
+
+  if (
+    Math.abs(targetProgress - currentProgress) < 0.0001
+  ) {
+    currentProgress = targetProgress;
+  }
+
+  render();
+
+  // Stop rendering when the animation settles
+
+  if (currentProgress !== targetProgress) {
+
+    animationFrame = requestAnimationFrame(animate);
+
+  } else {
+
+    animationFrame = null;
+    previousTime = null;
+
+  }
+
+}
+
+// Start animation
+
+function startAnimation() {
+
+  if (animationFrame === null) {
+
+    animationFrame = requestAnimationFrame(animate);
+
+  }
+
+}
+
+// Scroll listener
+
+window.addEventListener(
+  "scroll",
+  updateScrollProgress,
+  { passive: true }
+);
+
+// Responsive layout
+
+window.addEventListener("resize", setupRibbon);
+
+reducedMotion.addEventListener("change", setupRibbon);
+
+// Back to top
+
+backToTop.addEventListener("click", () => {
+
+  window.scrollTo({
+    top: 0,
+    behavior: reducedMotion.matches
+      ? "instant"
+      : "smooth"
+  });
+
+});
+
+// Initialize
+
+setupRibbon();
