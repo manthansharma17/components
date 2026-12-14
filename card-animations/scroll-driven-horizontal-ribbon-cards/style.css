@@ -349,3 +349,102 @@ body {
   background: var(--foreground);
   color: var(--background);
 }
+/* Footer */
+
+.page-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 25px 5%;
+
+  border-top: 1px solid #0002;
+
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+  .navbar span:nth-child(2) {
+    display: none;
+  }
+
+  .hero h1,
+  .outro h2 {
+    letter-spacing: -3px;
+  }
+
+  .ribbon-track {
+    gap: 20px;
+    padding: 45px 5vw;
+  }
+
+  .card {
+    width: 240px;
+    height: 340px;
+  }
+
+  .content {
+    left: 18px;
+    bottom: 22px;
+  }
+
+  .ribbon-header,
+  .footer-labels,
+  .page-footer {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+}
+
+@media (max-height: 600px) {
+
+  .card {
+    height: 50svh;
+  }
+
+  .ribbon-track {
+    padding-block: 30px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .arrow {
+    animation: none;
+  }
+
+  .ribbon-section {
+    height: auto !important;
+  }
+
+  .sticky-container {
+    position: relative;
+    height: auto;
+  }
+
+  .ribbon-track {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    transform: none !important;
+  }
+
+  .card {
+    transform: none !important;
+  }
+
+  .card img {
+    transform: none !important;
+  }
+
+  .ribbon-footer {
+    display: none;
+  }
+}
