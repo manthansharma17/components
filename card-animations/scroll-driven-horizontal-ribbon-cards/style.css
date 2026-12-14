@@ -117,3 +117,120 @@ body {
   position: relative;
   height: 300vh;
 }
+
+/* Pinned Section */
+
+.sticky-container {
+  position: sticky;
+  top: 0;
+
+  height: 100vh;
+  height: 100svh;
+
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Ribbon Header */
+
+.ribbon-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 5% 15px;
+
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+/* Horizontal Track */
+
+.ribbon-track {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+
+  width: max-content;
+
+  padding: 65px 5vw;
+
+  will-change: transform;
+}
+
+/* Cards */
+
+.card {
+  position: relative;
+
+  width: clamp(220px, 28vw, 360px);
+  height: clamp(260px, 48svh, 460px);
+
+  flex-shrink: 0;
+
+  overflow: hidden;
+  border-radius: 8px;
+
+  background: #777d70;
+
+  box-shadow: 0 20px 40px #0002;
+
+  will-change: transform;
+
+  transform-origin: center;
+}
+
+/* Card Images */
+
+.card img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  transform: scale(1.15);
+
+  will-change: transform;
+
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Image Overlay */
+
+.card::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    to top,
+    #000d,
+    #0003 45%,
+    transparent 70%,
+    #0003
+  );
+
+  pointer-events: none;
+}
+
+/* Card Number */
+
+.number {
+  position: absolute;
+
+  top: 22px;
+  left: 22px;
+
+  z-index: 2;
+
+  color: #ffffffb0;
+
+  font-size: 10px;
+  letter-spacing: 3px;
+}
