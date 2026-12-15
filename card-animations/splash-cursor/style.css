@@ -81,3 +81,56 @@ h1 {
 
   margin: 40px 0;
 }
+
+h1 i {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: #c5b6ff;
+}
+
+.hero p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #aaa;
+}
+
+.instruction {
+  margin-top: 45px;
+  padding: 15px 24px;
+
+  border: 1px solid #ffffff30;
+  border-radius: 50px;
+
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 25px 5%;
+  border-top: 1px solid #ffffff18;
+
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #888;
+}
+
+@media (max-width: 600px) {
+
+  nav span:nth-child(2) {
+    display: none;
+  }
+
+  footer {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .eyebrow {
+    letter-spacing: 2px;
+  }
+
+}
