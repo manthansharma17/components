@@ -1082,3 +1082,250 @@ function initializeFluid() {
   resize();
 
   window.addEventListener("resize", resize);
+  // Pointer tracking
+
+  let pointer = null;
+  let pendingSplats = [];
+
+  window.addEventListener(
+    "pointermove",
+    event => {
+
+      if (reducedMotion.matches) return;
+      if (!event.isPrimary) return;
+
+      const x =
+        event.clientX / window.innerWidth;
+
+      const y =
+        1 - event.clientY / window.innerHeight;
+
+      if (!pointer) {
+
+        pointer = { x, y };
+
+        return;
+
+      }
+
+      const dx = x - pointer.x;
+      const dy = y - pointer.y;
+
+      const distance = Math.hypot(dx, dy);
+
+      const steps = Math.min(
+        12,
+        Math.max(
+          1,
+          Math.ceil(distance / 0.015)
+        )
+      );
+
+      for (let i = 1; i <= steps; i++) {
+
+        const t = i / steps;
+
+        pendingSplats.push({
+          x: pointer.x + dx * t,
+          y: pointer.y + dy * t,
+
+          dx: dx * width * 35 / steps,
+          dy: dy * height * 35 / steps,
+
+          color: getColor(),
+          scale: 1
+        });
+
+      }
+
+      pointer = { x, y };
+
+      if (pendingSplats.length > 60) {
+        pendingSplats.splice(
+          0, pendingSplats.length - 60
+        );
+      }
+
+    },
+    { passive: true }
+  );
+
+  // Click splash
+
+  window.addEventListener(
+    "pointerdown",
+    event => {
+
+      if (!CONFIG.clickSplash) return;
+      if (reducedMotion.matches) return;
+
+      const x =
+        event.clientX / window.innerWidth;
+
+      const y =
+        1 - event.clientY / window.innerHeight;
+
+      for (let i = 0; i < 8; i++) {
+
+        const angle =
+          i / 8 * Math.PI * 2;
+
+        pendingSplats.push({
+
+          x: x + Math.cos(angle) * 0.012,
+          y: y + Math.sin(angle) * 0.012,
+
+          dx: Math.cos(angle) * 220,
+          dy: Math.sin(angle) * 220,
+
+          color: getColor(),
+          scale: 1.5
+
+        });
+
+      }
+
+    }
+  );
+
+  function resetPointer() {
+    pointer = null;
+  }
+
+  document.documentElement.addEventListener(
+    "pointerleave",
+    resetPointer
+  );
+
+  window.addEventListener(
+    "pointercancel",
+    resetPointer
+  );
+
+  window.addEventListener(
+    "pointerup",
+    event => {
+      if (event.pointerType !== "mouse") {
+        resetPointer();
+      }
+    }
+  );
+
+  window.addEventListener(
+    "blur",
+    resetPointer
+  );
+
+  // Initial splash
+
+  if (CONFIG.intro && !reducedMotion.matches) {
+
+    for (let i = 0; i < 5; i++) {
+
+      const angle = i * Math.PI * 2 / 5;
+
+      pendingSplats.push({
+
+        x: 0.5 + Math.cos(angle) * 0.08,
+        y: 0.5 + Math.sin(angle) * 0.08,
+
+        dx: Math.cos(angle) * 180,
+        dy: Math.sin(angle) * 180,
+
+        color: getColor(),
+        scale: 2
+
+      });
+
+    }
+
+  }
+
+  // Main animation loop
+
+  let lastTime = performance.now();
+  let frame = null;
+
+  function animate(time) {
+
+    frame = null;
+
+    if (reducedMotion.matches) return;
+
+    const dt = Math.min(
+      (time - lastTime) / 1000,
+      0.033
+    );
+
+    lastTime = time;
+
+    // Process queued pointer interactions
+
+    const splats = pendingSplats.splice(0);
+
+    for (const s of splats) {
+
+      splat(
+        s.x,
+        s.y,
+        s.dx,
+        s.dy,
+        s.color,
+        s.scale
+      );
+
+    }
+
+    step(dt);
+    render();
+
+    frame = requestAnimationFrame(animate);
+
+  }
+
+  function start() {
+
+    if (
+      frame === null &&
+      !reducedMotion.matches
+    ) {
+
+      lastTime = performance.now();
+
+      frame = requestAnimationFrame(animate);
+
+    }
+
+  }
+
+  reducedMotion.addEventListener(
+    "change",
+    () => {
+
+      if (reducedMotion.matches) {
+
+        if (frame !== null) {
+          cancelAnimationFrame(frame);
+        }
+
+        frame = null;
+        pendingSplats = [];
+
+        gl.bindFramebuffer(
+          gl.FRAMEBUFFER, null
+        );
+
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+      } else {
+
+        start();
+
+      }
+
+    }
+  );
+
+  start();
+
+}
