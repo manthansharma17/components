@@ -224,3 +224,110 @@ function initializeFluid() {
     }
 
   `;
+    // Add swirling turbulence
+
+  const vorticityShader = `#version 300 es
+
+    ${common}
+
+    uniform sampler2D uVelocity;
+    uniform sampler2D uCurl;
+
+    uniform float swirl;
+    uniform float dt;
+
+    void main() {
+
+      float L = texture(
+        uCurl,
+        vUv - vec2(texelSize.x, 0.0)
+      ).x;
+
+      float R = texture(
+        uCurl,
+        vUv + vec2(texelSize.x, 0.0)
+      ).x;
+
+      float T = texture(
+        uCurl,
+        vUv + vec2(0.0, texelSize.y)
+      ).x;
+
+      float B = texture(
+        uCurl,
+        vUv - vec2(0.0, texelSize.y)
+      ).x;
+
+      float C = texture(
+        uCurl, vUv
+      ).x;
+
+      vec2 force = 0.5 * vec2(
+        abs(T) - abs(B),
+        abs(L) - abs(R)
+      );
+
+      force /= length(force) + 0.0001;
+
+      force *= swirl * C;
+
+      vec2 velocity = texture(
+        uVelocity, vUv
+      ).xy;
+
+      velocity += force * dt;
+
+      velocity = clamp(
+        velocity,
+        vec2(-1000.0),
+        vec2(1000.0)
+      );
+
+      fragColor = vec4(
+        velocity, 0.0, 1.0
+      );
+
+    }
+
+  `;
+
+  // Calculate velocity divergence
+
+  const divergenceShader = `#version 300 es
+
+    ${common}
+
+    uniform sampler2D uVelocity;
+
+    void main() {
+
+      float L = texture(
+        uVelocity,
+        vUv - vec2(texelSize.x, 0.0)
+      ).x;
+
+      float R = texture(
+        uVelocity,
+        vUv + vec2(texelSize.x, 0.0)
+      ).x;
+
+      float T = texture(
+        uVelocity,
+        vUv + vec2(0.0, texelSize.y)
+      ).y;
+
+      float B = texture(
+        uVelocity,
+        vUv - vec2(0.0, texelSize.y)
+      ).y;
+
+      float divergence =
+        0.5 * (R - L + T - B);
+
+      fragColor = vec4(
+        divergence, 0.0, 0.0, 1.0
+      );
+
+    }
+
+  `;
