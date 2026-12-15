@@ -978,3 +978,107 @@ function initializeFluid() {
       pressure.swap();
 
     }
+
+    // 5. Remove pressure gradient
+
+    u = use(programs.gradient);
+
+    bindTexture(
+      u.uPressure, pressure.read, 0
+    );
+
+    bindTexture(
+      u.uVelocity, velocity.read, 1
+    );
+
+    blit(velocity.write);
+    velocity.swap();
+
+    // 6. Advect velocity
+
+    u = use(programs.advection);
+
+    gl.uniform1f(u.dt, dt);
+
+    gl.uniform1f(
+      u.dissipation,
+      0.7 / Math.max(CONFIG.momentum, 0.01)
+    );
+
+    bindTexture(
+      u.uVelocity, velocity.read, 0
+    );
+
+    bindTexture(
+      u.uSource, velocity.read, 1
+    );
+
+    blit(velocity.write);
+    velocity.swap();
+
+    // 7. Advect colored ink
+
+    gl.uniform1f(
+      u.dissipation,
+      0.9 / Math.max(CONFIG.trail, 0.01)
+    );
+
+    bindTexture(
+      u.uVelocity, velocity.read, 0
+    );
+
+    bindTexture(
+      u.uSource, dye.read, 1
+    );
+
+    blit(dye.write);
+    dye.swap();
+
+  }
+
+  // Render fluid to screen
+
+  function render() {
+
+    const u = use(programs.display);
+
+    bindTexture(u.uDye, dye.read, 0);
+
+    gl.uniform1f(
+      u.intensity, CONFIG.intensity
+    );
+
+    gl.uniform1f(
+      u.shading, CONFIG.shading
+    );
+
+    gl.uniform1f(
+      u.glow, CONFIG.glow
+    );
+
+    blit();
+
+  }
+
+  // Canvas resize
+
+  function resize() {
+
+    const dpr = Math.min(
+      window.devicePixelRatio || 1,
+      2
+    );
+
+    canvas.width = Math.round(
+      window.innerWidth * dpr
+    );
+
+    canvas.height = Math.round(
+      window.innerHeight * dpr
+    );
+
+  }
+
+  resize();
+
+  window.addEventListener("resize", resize);
