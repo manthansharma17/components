@@ -424,3 +424,557 @@ function initializeFluid() {
     }
 
   `;
+
+   // Final visual rendering
+
+  const displayShader = `#version 300 es
+
+    ${common}
+
+    uniform sampler2D uDye;
+
+    uniform float intensity;
+    uniform float shading;
+    uniform float glow;
+
+    void main() {
+
+      vec3 color = sampleLinear(
+        uDye, vUv
+      ).rgb;
+
+      float L = length(texture(
+        uDye,
+        vUv - vec2(texelSize.x, 0.0)
+      ).rgb);
+
+      float R = length(texture(
+        uDye,
+        vUv + vec2(texelSize.x, 0.0)
+      ).rgb);
+
+      float T = length(texture(
+        uDye,
+        vUv + vec2(0.0, texelSize.y)
+      ).rgb);
+
+      float B = length(texture(
+        uDye,
+        vUv - vec2(0.0, texelSize.y)
+      ).rgb);
+
+      vec3 normal = normalize(
+        vec3(R - L, T - B, 0.5)
+      );
+
+      float light = clamp(
+        dot(normal, vec3(0.0, 0.0, 1.0)),
+        0.55,
+        1.0
+      );
+
+      color *= mix(
+        1.0, light, clamp(shading, 0.0, 1.0)
+      );
+
+      color *= intensity;
+
+      color += color * color * glow;
+
+      color = 1.0 - exp(-color);
+
+      float alpha = max(
+        color.r,
+        max(color.g, color.b)
+      );
+
+      fragColor = vec4(
+        color / max(alpha, 0.0001),
+        alpha
+      );
+
+    }
+
+  `;
+
+  // Compile GLSL shaders
+
+  function compileShader(type, source) {
+
+    const shader = gl.createShader(type);
+
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+
+    if (!gl.getShaderParameter(
+      shader, gl.COMPILE_STATUS
+    )) {
+      throw new Error(
+        gl.getShaderInfoLog(shader)
+      );
+    }
+
+    return shader;
+
+  }
+
+  function createProgram(source) {
+
+    const program = gl.createProgram();
+
+    const vs = compileShader(
+      gl.VERTEX_SHADER,
+      vertexShader
+    );
+
+    const fs = compileShader(
+      gl.FRAGMENT_SHADER,
+      source
+    );
+
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+
+    if (!gl.getProgramParameter(
+      program, gl.LINK_STATUS
+    )) {
+      throw new Error(
+        gl.getProgramInfoLog(program)
+      );
+    }
+
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+
+    const uniforms = {};
+
+    const count = gl.getProgramParameter(
+      program, gl.ACTIVE_UNIFORMS
+    );
+
+    for (let i = 0; i < count; i++) {
+
+      const info = gl.getActiveUniform(
+        program, i
+      );
+
+      uniforms[info.name] =
+        gl.getUniformLocation(
+          program, info.name
+        );
+
+    }
+
+    return { program, uniforms };
+
+  }
+
+  const programs = {
+    splat: createProgram(splatShader),
+    advection: createProgram(advectionShader),
+    curl: createProgram(curlShader),
+    vorticity: createProgram(vorticityShader),
+    divergence: createProgram(divergenceShader),
+    pressure: createProgram(pressureShader),
+    gradient: createProgram(gradientShader),
+    display: createProgram(displayShader)
+  };
+
+  // Full-screen quad
+
+  const buffer = gl.createBuffer();
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+
+    new Float32Array([
+      -1, -1,
+       1, -1,
+      -1,  1,
+       1,  1
+    ]),
+
+    gl.STATIC_DRAW
+  );
+
+  gl.disable(gl.BLEND);
+
+  // Framebuffer creation
+
+  function createFBO(width, height) {
+
+    const texture = gl.createTexture();
+
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MIN_FILTER,
+      gl.NEAREST
+    );
+
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MAG_FILTER,
+      gl.NEAREST
+    );
+
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_WRAP_S,
+      gl.CLAMP_TO_EDGE
+    );
+
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_WRAP_T,
+      gl.CLAMP_TO_EDGE
+    );
+
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA16F,
+      width,
+      height,
+      0,
+      gl.RGBA,
+      gl.HALF_FLOAT,
+      null
+    );
+
+    const fbo = gl.createFramebuffer();
+
+    gl.bindFramebuffer(
+      gl.FRAMEBUFFER, fbo
+    );
+
+    gl.framebufferTexture2D(
+      gl.FRAMEBUFFER,
+      gl.COLOR_ATTACHMENT0,
+      gl.TEXTURE_2D,
+      texture,
+      0
+    );
+
+    if (
+      gl.checkFramebufferStatus(
+        gl.FRAMEBUFFER
+      ) !== gl.FRAMEBUFFER_COMPLETE
+    ) {
+      throw new Error(
+        "Fluid framebuffer is incomplete."
+      );
+    }
+
+    gl.viewport(0, 0, width, height);
+
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    return {
+      texture,
+      fbo,
+      width,
+      height
+    };
+
+  }
+
+  function createDoubleFBO(width, height) {
+
+    return {
+
+      read: createFBO(width, height),
+
+      write: createFBO(width, height),
+
+      swap() {
+
+        [this.read, this.write] =
+          [this.write, this.read];
+
+      }
+
+    };
+
+  }
+
+  // GPU simulation quality
+
+  const qualitySettings = {
+    low: 128,
+    medium: 256,
+    high: 384,
+    ultra: 512
+  };
+
+  const resolution =
+    qualitySettings[CONFIG.quality] || 256;
+
+  const aspect =
+    window.innerWidth / window.innerHeight;
+
+  const simWidth = aspect >= 1
+    ? Math.round(resolution * aspect)
+    : resolution;
+
+  const simHeight = aspect >= 1
+    ? resolution
+    : Math.round(resolution / aspect);
+
+  const maxTextureSize = gl.getParameter(
+    gl.MAX_TEXTURE_SIZE
+  );
+
+  const width = Math.min(
+    simWidth, maxTextureSize, 1536
+  );
+
+  const height = Math.min(
+    simHeight, maxTextureSize, 1536
+  );
+
+  const velocity = createDoubleFBO(
+    width, height
+  );
+
+  const dye = createDoubleFBO(
+    width, height
+  );
+
+  const pressure = createDoubleFBO(
+    width, height
+  );
+
+  const curl = createFBO(width, height);
+
+  const divergence = createFBO(
+    width, height
+  );
+
+  // Bind a shader program
+
+  function use(program) {
+
+    gl.useProgram(program.program);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+
+    const location = gl.getAttribLocation(
+      program.program,
+      "aPosition"
+    );
+
+    gl.enableVertexAttribArray(location);
+
+    gl.vertexAttribPointer(
+      location,
+      2,
+      gl.FLOAT,
+      false,
+      0,
+      0
+    );
+
+    gl.uniform2f(
+      program.uniforms.texelSize,
+      1 / width,
+      1 / height
+    );
+
+    return program.uniforms;
+
+  }
+
+  // Attach a texture to a shader
+
+  function bindTexture(
+    location,
+    target,
+    unit
+  ) {
+
+    gl.activeTexture(
+      gl.TEXTURE0 + unit
+    );
+
+    gl.bindTexture(
+      gl.TEXTURE_2D,
+      target.texture
+    );
+
+    gl.uniform1i(location, unit);
+
+  }
+
+  // Render a full-screen shader pass
+
+  function blit(target = null) {
+
+    gl.bindFramebuffer(
+      gl.FRAMEBUFFER,
+      target ? target.fbo : null
+    );
+
+    gl.viewport(
+      0,
+      0,
+      target ? target.width : canvas.width,
+      target ? target.height : canvas.height
+    );
+
+    gl.drawArrays(
+      gl.TRIANGLE_STRIP,
+      0,
+      4
+    );
+
+  }
+
+  // Rainbow color generator
+
+  function getColor() {
+
+    if (!CONFIG.rainbow) {
+      return CONFIG.color;
+    }
+
+    const t =
+      performance.now() *
+      0.001 *
+      CONFIG.colorSpeed;
+
+    return [
+      0.5 + 0.5 * Math.sin(t),
+      0.5 + 0.5 * Math.sin(t + 2.094),
+      0.5 + 0.5 * Math.sin(t + 4.188)
+    ];
+
+  }
+
+  // Inject velocity and ink
+
+  function splat(x, y, dx, dy, color, scale = 1) {
+
+    const u = use(programs.splat);
+
+    gl.uniform1f(
+      u.aspect,
+      canvas.width / canvas.height
+    );
+
+    gl.uniform2f(u.point, x, y);
+
+    gl.uniform1f(
+      u.radius,
+      0.0008 * CONFIG.size * scale
+    );
+
+    // Inject movement into velocity field
+
+    bindTexture(
+      u.uTarget,
+      velocity.read,
+      0
+    );
+
+    gl.uniform3f(
+      u.color,
+      dx * CONFIG.force,
+      dy * CONFIG.force,
+      0
+    );
+
+    blit(velocity.write);
+    velocity.swap();
+
+    // Inject color into dye field
+
+    bindTexture(
+      u.uTarget,
+      dye.read,
+      0
+    );
+
+    gl.uniform3f(
+      u.color,
+      color[0] * 0.65,
+      color[1] * 0.65,
+      color[2] * 0.65
+    );
+
+    blit(dye.write);
+    dye.swap();
+
+  }
+
+  // Fluid simulation
+
+  function step(dt) {
+
+    let u;
+
+    // 1. Calculate curl
+
+    u = use(programs.curl);
+
+    bindTexture(
+      u.uVelocity, velocity.read, 0
+    );
+
+    blit(curl);
+
+    // 2. Apply swirling force
+
+    u = use(programs.vorticity);
+
+    bindTexture(
+      u.uVelocity, velocity.read, 0
+    );
+
+    bindTexture(u.uCurl, curl, 1);
+
+    gl.uniform1f(
+      u.swirl, CONFIG.swirl * 12
+    );
+
+    gl.uniform1f(u.dt, dt);
+
+    blit(velocity.write);
+    velocity.swap();
+
+    // 3. Calculate divergence
+
+    u = use(programs.divergence);
+
+    bindTexture(
+      u.uVelocity, velocity.read, 0
+    );
+
+    blit(divergence);
+
+    // 4. Pressure solver
+
+    u = use(programs.pressure);
+
+    bindTexture(
+      u.uDivergence, divergence, 1
+    );
+
+    const iterations =
+      CONFIG.quality === "low" ? 10 : 20;
+
+    for (let i = 0; i < iterations; i++) {
+
+      bindTexture(
+        u.uPressure, pressure.read, 0
+      );
+
+      blit(pressure.write);
+      pressure.swap();
+
+    }
