@@ -134,3 +134,8 @@ footer {
   }
 
 }
+@media (prefers-reduced-motion: reduce) {
+  #fluid-canvas {
+    display: none;
+  }
+}
