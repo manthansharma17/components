@@ -331,3 +331,96 @@ function initializeFluid() {
     }
 
   `;
+// Solve fluid pressure
+
+  const pressureShader = `#version 300 es
+
+    ${common}
+
+    uniform sampler2D uPressure;
+    uniform sampler2D uDivergence;
+
+    void main() {
+
+      float L = texture(
+        uPressure,
+        vUv - vec2(texelSize.x, 0.0)
+      ).x;
+
+      float R = texture(
+        uPressure,
+        vUv + vec2(texelSize.x, 0.0)
+      ).x;
+
+      float T = texture(
+        uPressure,
+        vUv + vec2(0.0, texelSize.y)
+      ).x;
+
+      float B = texture(
+        uPressure,
+        vUv - vec2(0.0, texelSize.y)
+      ).x;
+
+      float divergence = texture(
+        uDivergence, vUv
+      ).x;
+
+      float pressure =
+        (L + R + T + B - divergence)
+        * 0.25;
+
+      fragColor = vec4(
+        pressure, 0.0, 0.0, 1.0
+      );
+
+    }
+
+  `;
+
+  // Remove pressure gradient from velocity
+
+  const gradientShader = `#version 300 es
+
+    ${common}
+
+    uniform sampler2D uPressure;
+    uniform sampler2D uVelocity;
+
+    void main() {
+
+      float L = texture(
+        uPressure,
+        vUv - vec2(texelSize.x, 0.0)
+      ).x;
+
+      float R = texture(
+        uPressure,
+        vUv + vec2(texelSize.x, 0.0)
+      ).x;
+
+      float T = texture(
+        uPressure,
+        vUv + vec2(0.0, texelSize.y)
+      ).x;
+
+      float B = texture(
+        uPressure,
+        vUv - vec2(0.0, texelSize.y)
+      ).x;
+
+      vec2 velocity = texture(
+        uVelocity, vUv
+      ).xy;
+
+      velocity -= 0.5 * vec2(
+        R - L, T - B
+      );
+
+      fragColor = vec4(
+        velocity, 0.0, 1.0
+      );
+
+    }
+
+  `;
