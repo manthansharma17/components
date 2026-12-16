@@ -1,26 +1,28 @@
 const canvas = document.getElementById("fluid-canvas");
 
+
 const CONFIG = {
   rainbow: false,
 
-  color: [0.45, 0.20, 1.0],
+  color: [0.85, 0.80, 1.0],
 
-  size: 1,
-  force: 1,
-  swirl: 3,
+  size: 0.5,
+  force: 0.5,
+  swirl: 2,
   trail: 1,
 
   clickSplash: true,
   colorSpeed: 1,
 
-  intensity: 1,
-  momentum: 1,
-  shading: 1,
-  glow: 0,
+  intensity: 0.45,
+  momentum: 1.1,
+  shading: 0.3,
+  glow: 0.2,
 
   quality: "high",
-  intro: true
+  intro: false
 };
+
 
 const gl = canvas.getContext("webgl2", {
   alpha: true,
