@@ -496,6 +496,15 @@ float alpha = pow(
   1.2
 ) * 0.45;
 
+  // Blend towards a soft white mist
+vec3 smokeColor = mix(
+  color / max(density, 0.0001),
+  vec3(0.95, 0.93, 1.0),
+  0.65
+);
+
+fragColor = vec4(smokeColor, alpha);
+
     }
 
   `;
