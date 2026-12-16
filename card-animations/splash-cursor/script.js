@@ -485,15 +485,16 @@ function initializeFluid() {
 
       color = 1.0 - exp(-color);
 
-      float alpha = max(
-        color.r,
-        max(color.g, color.b)
-      );
+     float density = max(
+  color.r,
+  max(color.g, color.b)
+);
 
-      fragColor = vec4(
-        color / max(alpha, 0.0001),
-        alpha
-      );
+// Soft, translucent smoke
+float alpha = pow(
+  clamp(density, 0.0, 1.0),
+  1.2
+) * 0.45;
 
     }
 
