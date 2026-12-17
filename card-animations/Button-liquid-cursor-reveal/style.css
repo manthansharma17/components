@@ -99,3 +99,20 @@ small {
   font-size:21px;
   vertical-align:middle;
 }
+#reveal.active {
+  background:#fff;
+  color:#151515;
+}
+
+#reveal.active::before {
+  transform:rotate(180deg);
+}
+
+#reveal:focus-visible {
+  outline:3px solid #ff562b;
+  outline-offset:5px;
+}
+
+@media (max-width: 580px) {
+  small { max-width: 110px; text-align: right; }
+}
