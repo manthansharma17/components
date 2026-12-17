@@ -83,3 +83,36 @@ function render() {
   }
   ctx.putImageData(frame, 0, 0);
 }
+
+function animate(now) {
+  const step = Math.max(0, now-lastTime)/(target ? openMs : closeMs);
+  lastTime = now;
+  progress = target?Math.min(1, progress+step):Math.max(0, progress-step);
+  render();
+  raf = progress===target?0:requestAnimationFrame(animate);
+}
+
+function reveal(open) {
+  target = Number(open);
+  trigger.classList.toggle('active', open);
+  trigger.textContent = touch.matches?(open?'Tap to hide':'Tap to reveal'):'Hover to reveal';
+  if (reduced.matches) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      progress = target;
+      render();
+  }else if (!raf && progress!==target) {
+      lastTime = performance.now();
+      raf = requestAnimationFrame(animate);
+  }
+}
+// Only this button controls the page mask.
+trigger.onpointerenter = e => {if (e.pointerType!=='touch')reveal(true)};
+trigger.onpointerleave = e => {if (e.pointerType!=='touch')reveal(false)};
+trigger.onfocus = () => {if (trigger.matches(':focus-visible')&&!touch.matches)reveal(true)};
+trigger.onblur = () => reveal(false);
+trigger.onclick = e => {if (e.pointerType==='touch'||touch.matches||e.detail===0)reveal(!target)};
+addEventListener('resize', resize);
+resize();
+reveal(false);
+media.src  =  background;
