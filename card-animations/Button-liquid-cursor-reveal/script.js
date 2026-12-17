@@ -62,3 +62,24 @@ function resize() {
           noise[y*w+x]+=amp*((1-v)*(grid[k]*(1-u)+grid[k+1]*u)+v*(grid[k+cols]*(1-u)+grid[k+cols+1]*u));
       }
   }
+  // Each pixel opens at a different point in the transition.
+  const diagonal = Math.hypot(w, h)/2;
+  let max = 0;
+  for (let y = 0, k = 0;y<h;y++)for (let x = 0;x<w;x++, k++) {
+      const distance = Math.hypot(x-w/2, y-h/2)/diagonal;
+      const edge = Math.min(1, distance*4);
+      field[k] = Math.max(distance*.24, distance+noise[k]*distortion*edge);
+      max = Math.max(max, field[k]);
+  }
+  for (let i = 0;i<field.length;i++)field[i] = .012+.976*field[i]/max;
+  render();
+}
+
+
+function render() {
+  const level = progress*progress*(3-2*progress);
+  for (let i = 0;i<field.length;i++) {
+      frame.data[i*4+3] = 128+(field[i]-level)*25000;
+  }
+  ctx.putImageData(frame, 0, 0);
+}
