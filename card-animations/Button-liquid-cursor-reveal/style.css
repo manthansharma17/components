@@ -59,3 +59,43 @@ button:hover,button:focus-visible {
   background:white;
   color:black;
 }
+h1 {
+  margin:0;
+  font:bold clamp(36px,6vw,100px)/.87 Arial;
+  letter-spacing:-.08em;
+}
+
+footer {
+  align-items:end;
+}
+
+small {
+  font:11px monospace;
+  letter-spacing:.06em;
+}
+
+
+#reveal {
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:190px;
+  height:58px;
+  background:#171716;
+  color:white;
+  border:0;
+  border-radius:99px;
+  font:500 16px Arial;
+  letter-spacing:-.04em;
+  transition:background .25s,color .25s;
+}
+
+#reveal::before {
+  content:"✳";
+  display:inline-block;
+  margin-right:12px;
+  transition:transform .8s;
+  font-size:21px;
+  vertical-align:middle;
+}
