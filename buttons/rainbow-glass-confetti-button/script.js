@@ -215,3 +215,276 @@ class Confetti {
     this.life -= dt;
 
   }
+
+   // ==============================
+  // DRAW PARTICLES
+  // ==============================
+
+  draw() {
+
+    ctx.save();
+
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation);
+
+    // 3D paper flipping effect
+
+    ctx.scale(Math.cos(this.flip), 1);
+
+    // Smooth fade out
+
+    ctx.globalAlpha = Math.max(
+      0,
+      Math.min(1, (this.life / this.maxLife) * 3)
+    );
+
+    ctx.fillStyle = this.color;
+
+    switch (this.shape) {
+
+      // Rectangle
+
+      case 0:
+
+        ctx.fillRect(
+          -this.width / 2,
+          -this.height / 2,
+          this.width,
+          this.height
+        );
+
+        break;
+
+      // Circle
+
+      case 1:
+
+        ctx.beginPath();
+
+        ctx.arc(
+          0,
+          0,
+          this.width / 2,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.fill();
+
+        break;
+
+      // Triangle
+
+      case 2:
+
+        ctx.beginPath();
+
+        ctx.moveTo(0, -this.height / 2);
+
+        ctx.lineTo(
+          this.width / 2,
+          this.height / 2
+        );
+
+        ctx.lineTo(
+          -this.width / 2,
+          this.height / 2
+        );
+
+        ctx.closePath();
+        ctx.fill();
+
+        break;
+
+      // Four-point sparkle
+
+      case 3:
+
+        ctx.beginPath();
+
+        ctx.moveTo(0, -this.height / 2);
+
+        ctx.lineTo(
+          this.width * 0.15,
+          -this.height * 0.15
+        );
+
+        ctx.lineTo(this.width / 2, 0);
+
+        ctx.lineTo(
+          this.width * 0.15,
+          this.height * 0.15
+        );
+
+        ctx.lineTo(0, this.height / 2);
+
+        ctx.lineTo(
+          -this.width * 0.15,
+          this.height * 0.15
+        );
+
+        ctx.lineTo(-this.width / 2, 0);
+
+        ctx.lineTo(
+          -this.width * 0.15,
+          -this.height * 0.15
+        );
+
+        ctx.closePath();
+        ctx.fill();
+
+        break;
+
+    }
+
+    ctx.restore();
+
+  }
+
+}
+
+// ================================
+// ELASTIC BUTTON ANIMATION
+// ================================
+
+function animateButton() {
+
+  if (pressAnimation) {
+    pressAnimation.cancel();
+  }
+
+  pressAnimation = button.animate(
+    [
+      {
+        scale: "1"
+      },
+      {
+        scale: "0.90",
+        offset: 0.2
+      },
+      {
+        scale: "1.08",
+        offset: 0.55
+      },
+      {
+        scale: "0.98",
+        offset: 0.8
+      },
+      {
+        scale: "1"
+      }
+    ],
+    {
+      duration: 450,
+      easing: "ease-out"
+    }
+  );
+
+}
+
+// ================================
+// CREATE CONFETTI EXPLOSION
+// ================================
+
+function burst() {
+
+  if (reducedMotion.matches) return;
+
+  const rect = button.getBoundingClientRect();
+
+  // Confetti originates from button center
+
+  const originX = rect.left + rect.width / 2;
+  const originY = rect.top + rect.height / 2;
+
+  animateButton();
+
+  for (let i = 0; i < CONFIG.particleCount; i++) {
+
+    particles.push(
+      new Confetti(
+        originX + random(-12, 12),
+        originY + random(-5, 5)
+      )
+    );
+
+  }
+
+  // Prevent excessive particle accumulation
+
+  if (particles.length > CONFIG.maxParticles) {
+
+    particles = particles.slice(
+      -CONFIG.maxParticles
+    );
+
+  }
+
+  // Start animation loop
+
+  if (animationId === null) {
+
+    lastTime = performance.now();
+
+    animationId = requestAnimationFrame(animate);
+
+  }
+
+}
+
+// ================================
+// MAIN ANIMATION LOOP
+// ================================
+
+function animate(time) {
+
+  // Frame-rate independent animation
+
+  const dt = Math.min(
+    (time - lastTime) / (1000 / 60),
+    2
+  );
+
+  lastTime = time;
+
+  // Clear previous frame
+
+  ctx.clearRect(0, 0, width, height);
+
+  // Remove expired particles
+
+  particles = particles.filter(particle => {
+
+    return (
+      particle.life > 0 &&
+      particle.y < height + 50 &&
+      particle.x > -100 &&
+      particle.x < width + 100
+    );
+
+  });
+
+  // Update and render particles
+
+  particles.forEach(particle => {
+
+    particle.update(dt);
+    particle.draw();
+
+  });
+
+  // Continue only while particles exist
+
+  if (particles.length > 0) {
+
+    animationId = requestAnimationFrame(animate);
+
+  } else {
+
+    animationId = null;
+
+    ctx.clearRect(0, 0, width, height);
+
+  }
+
+}
