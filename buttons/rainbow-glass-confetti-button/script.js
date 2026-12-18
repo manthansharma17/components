@@ -105,3 +105,113 @@ function random(min, max) {
   return Math.random() * (max - min) + min;
 
 }
+
+// ================================
+// CONFETTI PARTICLE CLASS
+// ================================
+
+class Confetti {
+
+  constructor(x, y) {
+
+    this.x = x;
+    this.y = y;
+
+    // Random explosion direction
+
+    const spread = CONFIG.spread * Math.PI / 180;
+
+    const angle =
+      -Math.PI / 2 +
+      random(-spread / 2, spread / 2);
+
+    const speed = random(
+      CONFIG.velocity * 0.35,
+      CONFIG.velocity
+    );
+
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+
+    // Random particle dimensions
+
+    this.width = random(
+      CONFIG.minSize,
+      CONFIG.maxSize
+    );
+
+    this.height = this.width * random(0.6, 1.5);
+
+    // Rainbow colors
+
+    this.color = CONFIG.colors[
+      Math.floor(Math.random() * CONFIG.colors.length)
+    ];
+
+    // Particle rotation
+
+    this.rotation = random(0, Math.PI * 2);
+    this.rotationSpeed = random(-0.2, 0.2);
+
+    // Simulated 3D paper flipping
+
+    this.flip = random(0, Math.PI * 2);
+    this.flipSpeed = random(0.05, 0.18);
+
+    // Side-to-side floating motion
+
+    this.sway = random(0, Math.PI * 2);
+    this.swaySpeed = random(0.03, 0.08);
+
+    // Particle lifetime
+
+    this.life = random(
+      CONFIG.lifetime * 0.6,
+      CONFIG.lifetime
+    );
+
+    this.maxLife = this.life;
+
+    // Random particle shape
+
+    this.shape = Math.floor(random(0, 4));
+
+  }
+
+  // ==============================
+  // PARTICLE PHYSICS
+  // ==============================
+
+  update(dt) {
+
+    // Air resistance
+
+    this.vx *= Math.pow(CONFIG.friction, dt);
+    this.vy *= Math.pow(CONFIG.friction, dt);
+
+    // Gravity
+
+    this.vy += CONFIG.gravity * dt;
+
+    // Floating motion
+
+    this.sway += this.swaySpeed * dt;
+
+    // Update position
+
+    this.x += (
+      this.vx + Math.sin(this.sway) * 0.4
+    ) * dt;
+
+    this.y += this.vy * dt;
+
+    // Rotation and flipping
+
+    this.rotation += this.rotationSpeed * dt;
+    this.flip += this.flipSpeed * dt;
+
+    // Reduce lifetime
+
+    this.life -= dt;
+
+  }
