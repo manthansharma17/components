@@ -488,3 +488,39 @@ function animate(time) {
   }
 
 }
+// ================================
+// BUTTON CLICK EVENT
+// ================================
+
+button.addEventListener("click", burst);
+
+// ================================
+// REDUCED MOTION SUPPORT
+// ================================
+
+reducedMotion.addEventListener("change", () => {
+
+  if (reducedMotion.matches) {
+
+    if (animationId !== null) {
+
+      cancelAnimationFrame(animationId);
+
+    }
+
+    if (pressAnimation) {
+
+      pressAnimation.cancel();
+
+    }
+
+    animationId = null;
+    particles = [];
+
+    resetShine();
+
+    ctx.clearRect(0, 0, width, height);
+
+  }
+
+});
