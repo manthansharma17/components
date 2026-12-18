@@ -47,3 +47,131 @@ h1 {
 .hint {
   margin-top: 45px;
 }
+
+/* Main liquid glass button */
+
+.rainbow-button {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  padding: 23px 45px;
+
+  border: 1px solid #ffffff25;
+  border-radius: 100px;
+
+  background: #ffffff08;
+  backdrop-filter: blur(20px);
+
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  box-shadow:
+    inset 0 1px 3px #ffffff50,
+    inset 0 -1px 2px #ffffff15,
+    0 15px 40px #0005;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.4s ease;
+}
+
+/* Rotating rainbow border */
+
+.rainbow-button::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+
+  border-radius: inherit;
+
+  background: conic-gradient(
+    from var(--angle),
+    #ff80ab,
+    #ffdb94,
+    #b8ffb0,
+    #8beeff,
+    #a3aaff,
+    #e5a3ff,
+    #ff80ab
+  );
+
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  mask-composite: exclude;
+
+  animation: rainbow-border 4s linear infinite;
+
+  pointer-events: none;
+}
+
+@keyframes rainbow-border {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* Iridescent glass surface */
+
+.glass-layer {
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+
+  z-index: -1;
+
+  background: linear-gradient(
+    115deg,
+    #ff9bc133,
+    #ffdc8d22,
+    #8affce33,
+    #91caff33,
+    #d49aff44,
+    #ff9bc133
+  );
+
+  background-size: 300% 300%;
+
+  animation: rainbow-flow 5s ease infinite;
+
+  pointer-events: none;
+}
+
+@keyframes rainbow-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Cursor-following glass reflection */
+
+.shine-layer {
+  position: absolute;
+  inset: 1px;
+
+  border-radius: inherit;
+
+  background: radial-gradient(
+    circle at var(--mouse-x) var(--mouse-y),
+    #ffffff50,
+    #ffffff10 35%,
+    transparent 65%
+  );
+
+  pointer-events: none;
+  z-index: -1;
+}
