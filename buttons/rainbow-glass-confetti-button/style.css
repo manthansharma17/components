@@ -175,3 +175,51 @@ h1 {
   pointer-events: none;
   z-index: -1;
 }
+
+/* Sweeping holographic shine */
+
+.shine-layer::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    #ffb6dc30 35%,
+    #ffffff70 50%,
+    #a5eaff30 65%,
+    transparent 80%
+  );
+
+  transform: translateX(-130%);
+
+  animation: glass-shine 4s ease-in-out infinite;
+}
+
+@keyframes glass-shine {
+  0%, 20% {
+    transform: translateX(-130%);
+  }
+
+  65%, 100% {
+    transform: translateX(130%);
+  }
+}
+
+/* Button content */
+
+.button-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+
+  pointer-events: none;
+}
+
+.sparkle {
+  font-size: 25px;
+  transition: transform 0.4s ease;
+}
