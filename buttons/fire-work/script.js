@@ -554,3 +554,42 @@ function animate(time) {
   }
 
 }
+
+// ================================
+// CLICK EVENT
+// ================================
+
+button.addEventListener("click", launchFireworks);
+
+// ================================
+// ACCESSIBILITY
+// ================================
+
+reducedMotion.addEventListener("change", () => {
+
+  if (reducedMotion.matches) {
+
+    if (animationId !== null) {
+
+      cancelAnimationFrame(animationId);
+
+    }
+
+    if (pressAnimation) {
+
+      pressAnimation.cancel();
+
+    }
+
+    animationId = null;
+
+    rockets = [];
+    particles = [];
+
+    resetShine();
+
+    ctx.clearRect(0, 0, width, height);
+
+  }
+
+});
