@@ -437,3 +437,120 @@ function animateButton() {
   );
 
 }
+
+// ================================
+// LAUNCH FIREWORKS
+// ================================
+
+function launchFireworks() {
+
+  if (reducedMotion.matches) return;
+
+  const rect = button.getBoundingClientRect();
+
+  const originX = rect.left + rect.width / 2;
+  const originY = rect.top + rect.height / 2;
+
+  animateButton();
+
+  for (let i = 0; i < CONFIG.rocketCount; i++) {
+
+    rockets.push(
+      new Rocket(
+        originX + random(-15, 15),
+        originY
+      )
+    );
+
+  }
+
+  rockets = rockets.slice(-CONFIG.maxRockets);
+
+  if (animationId === null) {
+
+    lastTime = performance.now();
+
+    animationId = requestAnimationFrame(animate);
+
+  }
+
+}
+
+// ================================
+// MAIN ANIMATION LOOP
+// ================================
+
+function animate(time) {
+
+  const dt = Math.min(
+    (time - lastTime) / (1000 / 60),
+    2
+  );
+
+  lastTime = time;
+
+  ctx.clearRect(0, 0, width, height);
+
+  // Additive blending creates luminous sparks
+
+  ctx.globalCompositeOperation = "lighter";
+
+  // Update rockets
+
+  rockets = rockets.filter(rocket => {
+
+    rocket.update(dt);
+    rocket.draw();
+
+    if (rocket.life <= 0 || rocket.y < 30) {
+
+      rocket.explode();
+
+      return false;
+
+    }
+
+    return true;
+
+  });
+
+  // Update firework particles
+
+  particles = particles.filter(particle => {
+
+    particle.update(dt);
+
+    if (
+      particle.life <= 0 ||
+      particle.y > height + 50 ||
+      particle.x < -100 ||
+      particle.x > width + 100
+    ) {
+
+      return false;
+
+    }
+
+    particle.draw();
+
+    return true;
+
+  });
+
+  ctx.globalCompositeOperation = "source-over";
+
+  // Stop rendering when no particles remain
+
+  if (rockets.length || particles.length) {
+
+    animationId = requestAnimationFrame(animate);
+
+  } else {
+
+    animationId = null;
+
+    ctx.clearRect(0, 0, width, height);
+
+  }
+
+}
