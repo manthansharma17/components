@@ -148,3 +148,161 @@ area.addEventListener("pointerleave", resetButton);
 area.addEventListener("pointercancel", resetButton);
 
 window.addEventListener("blur", resetButton);
+// ================================
+// APPLY CSS VARIABLES
+// ================================
+
+function applyStyles() {
+
+  button.style.setProperty(
+    "--mouse-x",
+    `${current.x}%`
+  );
+
+  button.style.setProperty(
+    "--mouse-y",
+    `${current.y}%`
+  );
+
+  button.style.setProperty(
+    "--rotate-x",
+    `${current.rotateX}deg`
+  );
+
+  button.style.setProperty(
+    "--rotate-y",
+    `${current.rotateY}deg`
+  );
+
+  button.style.setProperty(
+    "--move-x",
+    `${current.moveX}px`
+  );
+
+  button.style.setProperty(
+    "--move-y",
+    `${current.moveY}px`
+  );
+
+  button.style.setProperty(
+    "--reflection-angle",
+    `${current.angle}deg`
+  );
+
+}
+
+// ================================
+// SMOOTH ANIMATION LOOP
+// ================================
+
+function startAnimation() {
+
+  if (animationId !== null) return;
+
+  lastTime = performance.now();
+
+  animationId = requestAnimationFrame(animate);
+
+}
+
+function animate(time) {
+
+  const dt = Math.min(
+    (time - lastTime) / (1000 / 60),
+    2
+  );
+
+  lastTime = time;
+
+  const smoothing =
+    1 - Math.pow(1 - CONFIG.smoothing, dt);
+
+  let isMoving = false;
+
+  for (const key in current) {
+
+    current[key] = lerp(
+      current[key],
+      target[key],
+      smoothing
+    );
+
+    if (Math.abs(current[key] - target[key]) > 0.01) {
+
+      isMoving = true;
+
+    } else {
+
+      current[key] = target[key];
+
+    }
+
+  }
+
+  applyStyles();
+
+  // Stop rendering when movement settles
+
+  if (isMoving) {
+
+    animationId = requestAnimationFrame(animate);
+
+  } else {
+
+    animationId = null;
+
+  }
+
+}
+
+// ================================
+// ELASTIC CLICK ANIMATION
+// ================================
+
+button.addEventListener("click", () => {
+
+  if (reducedMotion.matches) return;
+
+  if (pressAnimation) {
+    pressAnimation.cancel();
+  }
+
+  pressAnimation = button.animate(
+    [
+      { scale: "1" },
+      { scale: "0.92", offset: 0.2 },
+      { scale: "1.07", offset: 0.55 },
+      { scale: "0.98", offset: 0.8 },
+      { scale: "1" }
+    ],
+    {
+      duration: 450,
+      easing: "ease-out"
+    }
+  );
+
+});
+
+// ================================
+// ACCESSIBILITY
+// ================================
+
+reducedMotion.addEventListener("change", () => {
+
+  if (reducedMotion.matches) {
+
+    if (animationId !== null) {
+      cancelAnimationFrame(animationId);
+    }
+
+    if (pressAnimation) {
+      pressAnimation.cancel();
+    }
+
+    animationId = null;
+
+    resetButton();
+
+  }
+
+});
