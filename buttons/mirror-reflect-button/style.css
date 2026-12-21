@@ -1,0 +1,95 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+
+  background: radial-gradient(
+    ellipse at bottom,
+    #303036,
+    #080809 75%
+  );
+
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  text-align: center;
+  padding: 25px;
+}
+
+.eyebrow,
+.hint {
+  color: #777;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+h1 {
+  font-size: clamp(35px, 7vw, 85px);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  margin: 25px 0 15px;
+}
+
+.description {
+  font-size: 15px;
+  color: #999;
+}
+
+/* Interaction area */
+
+.mirror-area {
+  display: inline-flex;
+  padding: 45px;
+  perspective: 600px;
+}
+
+/* Main mirror button */
+
+.mirror-button {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --rotate-x: 0deg;
+  --rotate-y: 0deg;
+  --move-x: 0px;
+  --move-y: 0px;
+  --reflection-angle: 180deg;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  padding: 23px 45px;
+
+  border: 1px solid #ffffffa0;
+  border-radius: 100px;
+
+  background: #999;
+
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transform:
+    translate3d(var(--move-x), var(--move-y), 0)
+    rotateX(var(--rotate-x))
+    rotateY(var(--rotate-y));
+
+  box-shadow:
+    inset 0 2px 3px #ffffff,
+    inset 0 -2px 4px #ffffff80,
+    0 15px 35px #0008;
+
+  transition:
+    transform 0.25s ease-out,
+    box-shadow 0.4s ease;
+}
