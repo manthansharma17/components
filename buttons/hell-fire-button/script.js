@@ -234,3 +234,166 @@ class FireParticle {
         ${alpha * CONFIG.intensity}
       )`
     );
+// Orange middle layer
+
+    gradient.addColorStop(
+      0.3,
+      `hsla(
+        ${this.hue + 15},
+        100%,
+        55%,
+        ${alpha * 0.5 * CONFIG.intensity}
+      )`
+    );
+
+    // Red outer layer
+
+    gradient.addColorStop(
+      0.65,
+      `hsla(
+        ${this.hue},
+        100%,
+        40%,
+        ${alpha * 0.18}
+      )`
+    );
+
+    // Transparent edges
+
+    gradient.addColorStop(
+      1,
+      `hsla(${this.hue}, 100%, 30%, 0)`
+    );
+
+    ctx.fillStyle = gradient;
+
+    ctx.beginPath();
+
+    ctx.arc(
+      0,
+      0,
+      radius,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+
+    ctx.restore();
+
+  }
+
+  // ==============================
+  // DRAW GLOWING EMBERS
+  // ==============================
+
+  drawSpark(alpha) {
+
+    ctx.save();
+
+    const flicker =
+      0.75 + Math.sin(this.phase * 3) * 0.25;
+
+    ctx.globalAlpha = alpha * flicker;
+
+    ctx.shadowBlur = 10;
+
+    ctx.shadowColor =
+      `hsl(${this.hue + 20}, 100%, 60%)`;
+
+    ctx.strokeStyle =
+      `hsl(${this.hue + 25}, 100%, 75%)`;
+
+    ctx.lineWidth = this.size;
+    ctx.lineCap = "round";
+
+    // Short glowing motion trail
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      this.x - this.vx * 2,
+      this.y - this.vy * 2
+    );
+
+    ctx.lineTo(this.x, this.y);
+
+    ctx.stroke();
+
+    ctx.restore();
+
+  }
+
+}
+
+// ================================
+// EMIT FLAMES FROM BUTTON
+// ================================
+
+function emitFlames(count) {
+
+  const rect = button.getBoundingClientRect();
+
+  for (let i = 0; i < count; i++) {
+
+    const x = random(
+      rect.left + 8,
+      rect.right - 8
+    );
+
+    const y = rect.top + random(-3, 8);
+
+    particles.push(
+      new FireParticle(x, y)
+    );
+
+  }
+
+}
+
+// ================================
+// FIRE BURST ON CLICK
+// ================================
+
+function fireBurst() {
+
+  if (reducedMotion.matches) return;
+
+  const rect = button.getBoundingClientRect();
+
+  for (let i = 0; i < CONFIG.burstCount; i++) {
+
+    particles.push(
+      new FireParticle(
+
+        rect.left + rect.width / 2
+          + random(-rect.width * 0.4,
+                    rect.width * 0.4),
+
+        rect.top + random(-5, 10),
+
+        true
+
+      )
+    );
+
+  }
+
+  if (pressAnimation) {
+    pressAnimation.cancel();
+  }
+
+  pressAnimation = button.animate(
+    [
+      { scale: "1" },
+      { scale: "0.91", offset: 0.2 },
+      { scale: "1.08", offset: 0.55 },
+      { scale: "1" }
+    ],
+    {
+      duration: 400,
+      easing: "ease-out"
+    }
+  );
+
+}
