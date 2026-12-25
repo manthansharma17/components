@@ -397,3 +397,131 @@ function fireBurst() {
   );
 
 }
+
+button.addEventListener("click", fireBurst);
+
+// ================================
+// HOVER INTENSITY
+// ================================
+
+button.addEventListener("pointerenter", () => {
+
+  isHovering = true;
+
+});
+
+function resetHover() {
+
+  isHovering = false;
+
+  button.style.setProperty("--mouse-x", "50%");
+  button.style.setProperty("--mouse-y", "50%");
+
+}
+
+button.addEventListener("pointerleave", resetHover);
+button.addEventListener("pointercancel", resetHover);
+
+window.addEventListener("blur", resetHover);
+
+// ================================
+// CURSOR HEAT REFLECTION
+// ================================
+
+button.addEventListener("pointermove", (event) => {
+
+  if (reducedMotion.matches) return;
+
+  const rect = button.getBoundingClientRect();
+
+  button.style.setProperty(
+    "--mouse-x",
+    `${event.clientX - rect.left}px`
+  );
+
+  button.style.setProperty(
+    "--mouse-y",
+    `${event.clientY - rect.top}px`
+  );
+
+});
+
+// ================================
+// MAIN ANIMATION LOOP
+// ================================
+
+function animate(time) {
+
+  if (reducedMotion.matches || document.hidden) {
+
+    animationId = null;
+
+    return;
+
+  }
+
+  const dt = clamp(
+    (time - lastTime) / (1000 / 60),
+    0,
+    2
+  );
+
+  lastTime = time;
+
+  ctx.clearRect(0, 0, width, height);
+
+  // Emit more fire while hovering
+
+  const rate = isHovering
+    ? CONFIG.hoverEmission
+    : CONFIG.idleEmission;
+
+  emission += rate * dt;
+
+  const count = Math.floor(emission);
+
+  emission -= count;
+
+  emitFlames(count);
+
+  // Limit particle count for performance
+
+  if (particles.length > CONFIG.maxParticles) {
+
+    particles = particles.slice(
+      -CONFIG.maxParticles
+    );
+
+  }
+
+  // Additive blending creates luminous fire
+
+  ctx.globalCompositeOperation = "lighter";
+
+  particles = particles.filter(particle => {
+
+    particle.update(dt);
+
+    if (
+      particle.life <= 0 ||
+      particle.y < -100 ||
+      particle.y > height + 100 ||
+      particle.x < -100 ||
+      particle.x > width + 100
+    ) {
+
+      return false;
+
+    }
+
+    particle.draw();
+
+    return true;
+
+  });
+
+  ctx.globalCompositeOperation = "source-over";
+
+  animationId = requestAnimationFrame(animate);
+
+}
