@@ -525,3 +525,78 @@ function animate(time) {
   animationId = requestAnimationFrame(animate);
 
 }
+
+// ================================
+// START AND STOP ANIMATION
+// ================================
+
+function startAnimation() {
+
+  if (
+    animationId !== null ||
+    reducedMotion.matches ||
+    document.hidden
+  ) return;
+
+  lastTime = performance.now();
+
+  animationId = requestAnimationFrame(animate);
+
+}
+
+function stopAnimation() {
+
+  if (animationId !== null) {
+
+    cancelAnimationFrame(animationId);
+
+  }
+
+  animationId = null;
+
+  particles = [];
+  emission = 0;
+
+  ctx.clearRect(0, 0, width, height);
+
+}
+
+// Pause when browser tab is hidden
+
+document.addEventListener("visibilitychange", () => {
+
+  if (document.hidden) {
+
+    stopAnimation();
+
+  } else {
+
+    startAnimation();
+
+  }
+
+});
+
+// Reduced motion support
+
+reducedMotion.addEventListener("change", () => {
+
+  if (reducedMotion.matches) {
+
+    stopAnimation();
+
+    if (pressAnimation) {
+      pressAnimation.cancel();
+    }
+
+    resetHover();
+
+  } else {
+
+    startAnimation();
+
+  }
+
+});
+
+startAnimation();
