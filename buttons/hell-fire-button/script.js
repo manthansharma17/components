@@ -77,3 +77,160 @@ function random(min, max) {
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
+// ================================
+// FIRE PARTICLE CLASS
+// ================================
+
+class FireParticle {
+
+  constructor(x, y, burst = false) {
+
+    this.x = x;
+    this.y = y;
+
+    this.isSpark =
+      burst || Math.random() < CONFIG.sparkChance;
+
+    const heat = isHovering ? 1.6 : 1;
+
+    this.vx = random(-0.8, 0.8);
+
+    this.vy = -random(
+      0.5,
+      CONFIG.riseSpeed
+    ) * heat;
+
+    this.size = random(
+      CONFIG.flameSize * 0.3,
+      CONFIG.flameSize
+    );
+
+    this.life = 1;
+
+    this.decay = random(0.015, 0.035);
+
+    this.phase = random(0, Math.PI * 2);
+    this.phaseSpeed = random(0.05, 0.15);
+
+    this.hue = CONFIG.hue + random(-8, 8);
+
+    this.rotation = random(-0.3, 0.3);
+
+    // Small glowing embers
+
+    if (this.isSpark) {
+
+      this.size = random(0.7, 2.2);
+      this.vy *= 1.7;
+      this.decay *= 0.6;
+
+    }
+
+    // Explosive sparks on click
+
+    if (burst) {
+
+      const angle = random(
+        -Math.PI,
+        0
+      );
+
+      const speed = random(2, 12);
+
+      this.vx = Math.cos(angle) * speed;
+      this.vy = Math.sin(angle) * speed;
+
+      this.decay = random(0.008, 0.022);
+
+    }
+
+  }
+
+  // ==============================
+  // UPDATE PARTICLE PHYSICS
+  // ==============================
+
+  update(dt) {
+
+    this.phase += this.phaseSpeed * dt;
+
+    const turbulence =
+      Math.sin(this.phase) * CONFIG.turbulence;
+
+    this.x += (this.vx + turbulence) * dt;
+    this.y += this.vy * dt;
+
+    this.vx *= Math.pow(0.98, dt);
+
+    if (this.isSpark) {
+
+      this.vy += 0.025 * dt;
+
+    } else {
+
+      this.size += 0.08 * dt;
+      this.vy -= 0.008 * dt;
+
+    }
+
+    this.life -= this.decay * dt;
+
+  }
+
+  // ==============================
+  // DRAW PARTICLE
+  // ==============================
+
+  draw() {
+
+    const alpha = clamp(this.life, 0, 1);
+
+    if (alpha <= 0) return;
+
+    if (this.isSpark) {
+
+      this.drawSpark(alpha);
+
+    } else {
+
+      this.drawFlame(alpha);
+
+    }
+
+  }
+
+  // ==============================
+  // DRAW SOFT FLAMES
+  // ==============================
+
+  drawFlame(alpha) {
+
+    ctx.save();
+
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation);
+
+    ctx.scale(
+      0.7,
+      CONFIG.flameHeight
+    );
+
+    const radius =
+      this.size * (1.3 - alpha * 0.4);
+
+    const gradient = ctx.createRadialGradient(
+      0, 0, 0,
+      0, 0, radius
+    );
+
+    // Hot yellow-white core
+
+    gradient.addColorStop(
+      0,
+      `hsla(
+        ${this.hue + 35 * alpha},
+        100%,
+        ${40 + alpha * 50}%,
+        ${alpha * CONFIG.intensity}
+      )`
+    );
