@@ -1,0 +1,62 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+body {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+
+  background: radial-gradient(
+    ellipse at center,
+    #301007,
+    #100705 45%,
+    #050404 85%
+  );
+
+  font-family: Arial, sans-serif;
+  color: white;
+  overflow-x: hidden;
+}
+
+.container {
+  text-align: center;
+  padding: 25px;
+}
+
+.eyebrow,
+.hint {
+  color: #94634d;
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+h1 {
+  font-size: clamp(40px, 7vw, 90px);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+
+  margin: 25px 0 15px;
+
+  background: linear-gradient(
+    180deg,
+    #ffffff,
+    #ffc49c
+  );
+
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.description {
+  color: #a98a7c;
+  font-size: 15px;
+}
