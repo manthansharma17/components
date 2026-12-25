@@ -60,3 +60,143 @@ h1 {
   color: #a98a7c;
   font-size: 15px;
 }
+
+/* Main fire button */
+
+.fire-button {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  margin: 65px 0 45px;
+  padding: 23px 48px;
+
+  border: 1px solid #ff702d70;
+  border-radius: 14px;
+
+  background: #1a0907;
+
+  color: #ffe6ce;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 3px;
+
+  cursor: pointer;
+
+  box-shadow:
+    inset 0 1px 4px #ff9b4250,
+    inset 0 -1px 5px #ff300030,
+    0 0 15px #ff4d0050,
+    0 0 40px #ff370025;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.4s ease;
+}
+
+/* Moving heated border */
+
+.fire-button::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+
+  border-radius: inherit;
+
+  background: conic-gradient(
+    from var(--angle),
+
+    #651000,
+    #ff3100,
+    #ff8c00,
+    #fff2b0,
+    #ffb347,
+    #ff3100,
+    #651000
+  );
+
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  mask-composite: exclude;
+
+  animation: border-fire 3s linear infinite;
+
+  pointer-events: none;
+}
+
+@keyframes border-fire {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* Volcanic glass surface */
+
+.fire-glass {
+  position: absolute;
+  inset: 1px;
+
+  border-radius: inherit;
+
+  background: linear-gradient(
+    180deg,
+    #ff550025,
+    #ffffff05 35%,
+    #100403 70%,
+    #ff300015
+  );
+
+  box-shadow:
+    inset 0 2px 4px #ffac5030,
+    inset 0 -2px 8px #ff300020;
+
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* Cursor-following heat reflection */
+
+.heat-reflection {
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    ellipse at var(--mouse-x) var(--mouse-y),
+
+    #ffae4540,
+    #ff550015 40%,
+    transparent 70%
+  );
+
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Button content */
+
+.button-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+
+  text-shadow:
+    0 0 10px #ff8c0060,
+    0 0 20px #ff300040;
+
+  pointer-events: none;
+}
+
+.arrow {
+  display: inline-block;
+  font-size: 24px;
+
+  transition: transform 0.3s ease;
+}
