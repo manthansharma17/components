@@ -157,3 +157,230 @@ class IceParticle {
     }
 
   }
+// ==============================
+  // UPDATE PARTICLE PHYSICS
+  // ==============================
+
+  update(dt) {
+
+    this.phase += 0.05 * dt;
+
+    if (this.type === "mist") {
+
+      this.x += (
+        this.vx +
+        Math.sin(this.phase) * 0.3
+      ) * dt;
+
+      this.y += this.vy * dt;
+
+      // Mist expands as it dissipates
+
+      this.size += 0.15 * dt;
+
+    } else {
+
+      // Air resistance
+
+      this.vx *= Math.pow(CONFIG.friction, dt);
+      this.vy *= Math.pow(CONFIG.friction, dt);
+
+      // Gravity
+
+      this.vy += CONFIG.gravity * dt;
+
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+
+      this.rotation += this.rotationSpeed * dt;
+
+    }
+
+    this.life -= this.decay * dt;
+
+  }
+
+  // ==============================
+  // DRAW PARTICLE
+  // ==============================
+
+  draw() {
+
+    const alpha = clamp(this.life, 0, 1);
+
+    if (alpha <= 0) return;
+
+    if (this.type === "mist") {
+
+      this.drawMist(alpha);
+
+    } else if (this.type === "snowflake") {
+
+      this.drawSnowflake(alpha);
+
+    } else {
+
+      this.drawShard(alpha);
+
+    }
+
+  }
+
+  // ==============================
+  // TRANSPARENT COLD MIST
+  // ==============================
+
+  drawMist(alpha) {
+
+    ctx.save();
+
+    ctx.translate(this.x, this.y);
+
+    // Flattened mist shape
+
+    ctx.scale(1.8, 0.65);
+
+    const gradient = ctx.createRadialGradient(
+      0, 0, 0,
+      0, 0, this.size
+    );
+
+    gradient.addColorStop(
+      0,
+      `hsla(
+        ${this.hue},
+        80%,
+        90%,
+        ${alpha * CONFIG.mistOpacity}
+      )`
+    );
+
+    gradient.addColorStop(
+      0.4,
+      `hsla(
+        ${this.hue},
+        70%,
+        80%,
+        ${alpha * CONFIG.mistOpacity * 0.5}
+      )`
+    );
+
+    gradient.addColorStop(
+      1,
+      `hsla(${this.hue}, 80%, 70%, 0)`
+    );
+
+    ctx.fillStyle = gradient;
+
+    ctx.beginPath();
+
+    ctx.arc(
+      0,
+      0,
+      this.size,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+
+    ctx.restore();
+
+  }
+
+  // ==============================
+  // CRYSTALLINE ICE FRAGMENTS
+  // ==============================
+
+  drawShard(alpha) {
+
+    ctx.save();
+
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation);
+
+    ctx.globalAlpha = alpha;
+
+    // Simulate reflective ice facets
+
+    const gradient = ctx.createLinearGradient(
+      -this.size,
+      -this.size,
+      this.size,
+      this.size
+    );
+
+    gradient.addColorStop(
+      0,
+      "#ffffff"
+    );
+
+    gradient.addColorStop(
+      0.35,
+      `hsla(${this.hue}, 90%, 85%, 0.9)`
+    );
+
+    gradient.addColorStop(
+      0.7,
+      `hsla(${this.hue}, 90%, 55%, 0.4)`
+    );
+
+    gradient.addColorStop(
+      1,
+      "#e5faff"
+    );
+
+    ctx.fillStyle = gradient;
+
+    ctx.strokeStyle =
+      `hsla(${this.hue}, 100%, 95%, 0.8)`;
+
+    ctx.lineWidth = 0.6;
+
+    ctx.shadowBlur = 6;
+
+    ctx.shadowColor =
+      `hsl(${this.hue}, 100%, 70%)`;
+
+    // Draw irregular crystal shape
+
+    ctx.beginPath();
+
+    this.vertices.forEach((vertex, index) => {
+
+      const x = vertex.x * this.size;
+      const y = vertex.y * this.size;
+
+      if (index === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+
+    });
+
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner crystal facet
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      this.vertices[0].x * this.size,
+      this.vertices[0].y * this.size
+    );
+
+    ctx.lineTo(0, 0);
+
+    ctx.lineTo(
+      this.vertices[2].x * this.size,
+      this.vertices[2].y * this.size
+    );
+
+    ctx.stroke();
+
+    ctx.restore();
+
+  }
