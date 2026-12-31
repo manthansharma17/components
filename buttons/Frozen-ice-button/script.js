@@ -384,3 +384,186 @@ class IceParticle {
     ctx.restore();
 
   }
+
+   // ==============================
+  // SIX-POINT SNOWFLAKES
+  // ==============================
+
+  drawSnowflake(alpha) {
+
+    ctx.save();
+
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation);
+
+    ctx.globalAlpha = alpha;
+
+    ctx.strokeStyle = "#e5faff";
+    ctx.lineWidth = 0.8;
+    ctx.lineCap = "round";
+
+    ctx.shadowBlur = 5;
+    ctx.shadowColor = "#8edfff";
+
+    for (let i = 0; i < 6; i++) {
+
+      ctx.save();
+
+      ctx.rotate(i * Math.PI / 3);
+
+      // Main branch
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -this.size);
+
+      // Smaller branches
+
+      ctx.moveTo(0, -this.size * 0.5);
+
+      ctx.lineTo(
+        -this.size * 0.25,
+        -this.size * 0.75
+      );
+
+      ctx.moveTo(0, -this.size * 0.5);
+
+      ctx.lineTo(
+        this.size * 0.25,
+        -this.size * 0.75
+      );
+
+      ctx.stroke();
+
+      ctx.restore();
+
+    }
+
+    ctx.restore();
+
+  }
+
+}
+
+// ================================
+// CONTINUOUS MIST EMISSION
+// ================================
+
+function emitMist(count) {
+
+  const rect = button.getBoundingClientRect();
+
+  for (let i = 0; i < count; i++) {
+
+    particles.push(
+      new IceParticle(
+        random(rect.left, rect.right),
+        rect.bottom + random(-5, 5),
+        "mist"
+      )
+    );
+
+  }
+
+}
+
+// ================================
+// ICE SHATTER ON CLICK
+// ================================
+
+function shatter() {
+
+  if (reducedMotion.matches) return;
+
+  const rect = button.getBoundingClientRect();
+
+  for (let i = 0; i < CONFIG.shardCount; i++) {
+
+    const type =
+      Math.random() < CONFIG.snowflakeChance
+        ? "snowflake"
+        : "shard";
+
+    particles.push(
+      new IceParticle(
+        random(rect.left, rect.right),
+        random(rect.top, rect.bottom),
+        type
+      )
+    );
+
+  }
+
+  // Additional cold mist burst
+
+  emitMist(25);
+
+  // Elastic click animation
+
+  if (pressAnimation) {
+    pressAnimation.cancel();
+  }
+
+  pressAnimation = button.animate(
+    [
+      { scale: "1" },
+      { scale: "0.91", offset: 0.2 },
+      { scale: "1.07", offset: 0.55 },
+      { scale: "0.98", offset: 0.8 },
+      { scale: "1" }
+    ],
+    {
+      duration: 450,
+      easing: "ease-out"
+    }
+  );
+
+}
+
+button.addEventListener("click", shatter);
+
+// ================================
+// HOVER INTENSITY
+// ================================
+
+button.addEventListener("pointerenter", () => {
+
+  isHovering = true;
+
+});
+
+function resetHover() {
+
+  isHovering = false;
+
+  button.style.setProperty("--mouse-x", "50%");
+  button.style.setProperty("--mouse-y", "50%");
+
+}
+
+button.addEventListener("pointerleave", resetHover);
+button.addEventListener("pointercancel", resetHover);
+
+window.addEventListener("blur", resetHover);
+
+// ================================
+// CURSOR FOLLOWING REFLECTION
+// ================================
+
+button.addEventListener("pointermove", (event) => {
+
+  if (reducedMotion.matches) return;
+
+  const rect = button.getBoundingClientRect();
+
+  button.style.setProperty(
+    "--mouse-x",
+    `${event.clientX - rect.left}px`
+  );
+
+  button.style.setProperty(
+    "--mouse-y",
+    `${event.clientY - rect.top}px`
+  );
+
+});
