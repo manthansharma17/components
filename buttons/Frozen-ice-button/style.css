@@ -304,3 +304,40 @@ h1 {
   outline: 2px solid #b5eaff;
   outline-offset: 6px;
 }
+/* Ice particle canvas */
+
+#ice-canvas {
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ice-button,
+  .ice-button::before,
+  .frost-layer,
+  .shine-layer,
+  .snowflake {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ice-button:hover,
+  .ice-button:active,
+  .ice-button:hover .snowflake {
+    transform: none;
+  }
+
+  #ice-canvas {
+    display: none;
+  }
+
+}
