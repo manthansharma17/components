@@ -567,3 +567,149 @@ button.addEventListener("pointermove", (event) => {
   );
 
 });
+// ================================
+// MAIN ANIMATION LOOP
+// ================================
+
+function animate(time) {
+
+  if (reducedMotion.matches || document.hidden) {
+
+    animationId = null;
+
+    return;
+
+  }
+
+  const dt = clamp(
+    (time - lastTime) / (1000 / 60),
+    0,
+    2
+  );
+
+  lastTime = time;
+
+  ctx.clearRect(0, 0, width, height);
+
+  // More mist while hovering
+
+  const rate = isHovering
+    ? CONFIG.hoverMist
+    : CONFIG.idleMist;
+
+  emission += rate * dt;
+
+  const count = Math.floor(emission);
+
+  emission -= count;
+
+  emitMist(count);
+
+  // Limit particles for performance
+
+  particles = particles.slice(
+    -CONFIG.maxParticles
+  );
+
+  // Update and draw particles
+
+  particles = particles.filter(particle => {
+
+    particle.update(dt);
+
+    if (
+      particle.life <= 0 ||
+      particle.y > height + 100 ||
+      particle.y < -100 ||
+      particle.x < -100 ||
+      particle.x > width + 100
+    ) {
+
+      return false;
+
+    }
+
+    particle.draw();
+
+    return true;
+
+  });
+
+  animationId = requestAnimationFrame(animate);
+
+}
+
+// ================================
+// START AND STOP
+// ================================
+
+function startAnimation() {
+
+  if (
+    animationId !== null ||
+    reducedMotion.matches ||
+    document.hidden
+  ) return;
+
+  lastTime = performance.now();
+
+  animationId = requestAnimationFrame(animate);
+
+}
+
+function stopAnimation() {
+
+  if (animationId !== null) {
+
+    cancelAnimationFrame(animationId);
+
+  }
+
+  animationId = null;
+
+  particles = [];
+  emission = 0;
+
+  ctx.clearRect(0, 0, width, height);
+
+}
+
+// Pause when browser tab is hidden
+
+document.addEventListener("visibilitychange", () => {
+
+  if (document.hidden) {
+
+    stopAnimation();
+
+  } else {
+
+    startAnimation();
+
+  }
+
+});
+
+// Reduced motion support
+
+reducedMotion.addEventListener("change", () => {
+
+  if (reducedMotion.matches) {
+
+    stopAnimation();
+
+    if (pressAnimation) {
+      pressAnimation.cancel();
+    }
+
+    resetHover();
+
+  } else {
+
+    startAnimation();
+
+  }
+
+});
+
+startAnimation();
